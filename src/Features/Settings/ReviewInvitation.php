@@ -4,14 +4,16 @@ declare( strict_types=1 );
 
 namespace Counterhand\Features\Settings;
 
+use Counterhand\Features\Playground\TextModelInterface;
 use Counterhand\Shared\FeatureInterface;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Asks for a review on wordpress.org, where ratings decide how high a plugin ranks in
- * search. It waits until an app is connected, so it asks someone who has used the
- * plugin, and either button retires it for that person for good. Nothing is rewarded.
+ * search. It waits until an app is connected or the chat has a model, so it asks someone
+ * who has used the plugin, and either button retires it for that person for good.
+ * Nothing is rewarded.
  */
 final readonly class ReviewInvitation implements FeatureInterface, OverviewCardInterface {
 
@@ -23,14 +25,14 @@ final readonly class ReviewInvitation implements FeatureInterface, OverviewCardI
 
 	private const REVIEW_URL = 'https://wordpress.org/support/plugin/counterhand-mcp-for-woocommerce/reviews/#new-post';
 
-	public function __construct( private ConnectionMatcher $connections ) {}
+	public function __construct( private ConnectionMatcher $connections, private TextModelInterface $text_model ) {}
 
 	public function register(): void {
 		add_action( 'admin_post_' . self::ACTION, [ $this, 'handle' ] );
 	}
 
 	public function render_card(): void {
-		if ( ! current_user_can( self::CAPABILITY ) || $this->is_retired() || 0 === $this->connections->live_count() ) {
+		if ( ! current_user_can( self::CAPABILITY ) || $this->is_retired() || ! $this->has_been_used() ) {
 			return;
 		}
 
@@ -53,6 +55,10 @@ final readonly class ReviewInvitation implements FeatureInterface, OverviewCardI
 
 		wp_safe_redirect( AdminScreen::Overview->url() );
 		exit;
+	}
+
+	private function has_been_used(): bool {
+		return 0 < $this->connections->live_count() || $this->text_model->is_connected();
 	}
 
 	private function is_retired(): bool {

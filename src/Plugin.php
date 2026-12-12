@@ -235,7 +235,7 @@ final class Plugin {
 
 		$descriptors        = new StaticDescriptorCatalog();
 		$connection_matcher = new ConnectionMatcher( $repository );
-		$review_invitation  = new ReviewInvitation( $connection_matcher );
+		$review_invitation  = new ReviewInvitation( $connection_matcher, $text_model );
 
 		$this->features = [
 			$tokens,

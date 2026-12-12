@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { mcpCall } from '../support/mcp';
 import { anonymousContext, connect } from '../support/oauth';
-import { patchSettings, shopManagerStatePath, wp } from '../support/store';
+import { patchOption, patchSettings, shopManagerStatePath, wp } from '../support/store';
 
 const DASHBOARD = '/wp-admin/admin.php?page=counterhand-mcp-dashboard';
 const PLUGINS = '/wp-admin/admin.php?page=counterhand-mcp-integrations';
@@ -168,6 +168,30 @@ test.describe( 'Overview', () => {
 		} finally {
 			forget();
 			restore();
+		}
+	} );
+
+	test( 'asks someone who only uses the chat for a review too', async ( { page } ) => {
+		wp( 'db', 'query', `TRUNCATE TABLE ${ wp( 'db', 'prefix' ).trim() }counterhand_tokens` );
+		try {
+			wp( 'user', 'meta', 'delete', '1', 'counterhand_review_invitation' );
+		} catch {
+			// Never answered yet.
+		}
+		const heading = page.getByRole( 'heading', { name: 'Does Counterhand help your store?' } );
+		const restoreNoModel = patchOption( 'counterhand_chat', { provider: '', model: '' } );
+		try {
+			await page.goto( DASHBOARD );
+			await expect( heading, 'no app and no model: nothing used yet' ).toHaveCount( 0 );
+		} finally {
+			restoreNoModel();
+		}
+		const restoreChat = patchOption( 'counterhand_chat', { provider: 'e2e-scripted', model: 'e2e-model' } );
+		try {
+			await page.goto( DASHBOARD );
+			await expect( heading ).toBeVisible();
+		} finally {
+			restoreChat();
 		}
 	} );
 

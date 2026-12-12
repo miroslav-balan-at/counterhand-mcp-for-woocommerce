@@ -1,7 +1,7 @@
-=== Counterhand MCP for WooCommerce – AI Agent & MCP Server for Claude, ChatGPT, Gemini & More ===
+=== Counterhand MCP for WooCommerce – WooCommerce MCP Server & AI Agent for Claude, ChatGPT & More ===
 Contributors: mirumd
 Donate link: https://github.com/sponsors/miroslav-balan-at
-Tags: woocommerce, mcp, mcp-server, claude, chatgpt
+Tags: woocommerce, mcp, woocommerce mcp, ai agent, claude
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.2
@@ -9,11 +9,11 @@ Stable tag: 2.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Run your WooCommerce store from Claude, ChatGPT, Copilot or a chat in wp-admin on Gemini, Grok and more. You approve every app and risky change.
+WooCommerce MCP server and AI agent: run your store from Claude, ChatGPT, Copilot or a chat in wp-admin. You approve every app and risky change.
 
 == Description ==
 
-**Your WooCommerce store, inside the AI you already use:** Claude, ChatGPT, Copilot and other MCP apps, or a chat in wp-admin on Claude, GPT, Gemini, Grok, Mistral, DeepSeek or a local model. Ask what sold last week, find low stock, draft better product texts or look up an order. Each app gets only the areas you tick, and anything risky waits for your Approve.
+**A WooCommerce MCP server built for stores, not just posts:** connect Claude, ChatGPT, Copilot and other MCP apps to your WooCommerce store, or chat with it in wp-admin on Claude, GPT, Gemini, Grok, Mistral, DeepSeek or a local model. Ask what sold last week, find low stock, draft better product texts or look up an order. Each app gets only the areas you tick, anything risky waits for your Approve, and catalog and content changes can be undone.
 
 * **Approve, don't paste keys** — apps connect through a consent screen in your browser. You tick what each one may read and change, and take it back with one click.
 * **Changes wait for you** — anything that moves money or reaches a customer, such as a price change, a refund or a new coupon, runs only after you approve it. A price change shows the price before and after.

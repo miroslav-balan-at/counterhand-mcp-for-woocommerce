@@ -11,12 +11,12 @@ import { adminStatePath, patchOption, patchSettings, wp } from '../support/store
  */
 const EXPECTED = {
 	'yoast-seo': [
-		'get_archive_and_special_page_seo_settings', 'get_post_seo_data', 'get_readability_scores', 'get_seo_scores', 'get_term_seo_data',
+		'get_archive_and_special_page_seo_settings', 'get_author_seo_data', 'get_post_seo_data', 'get_readability_scores', 'get_seo_scores', 'get_term_seo_data',
 		'set_llms_txt_status', 'set_open_graph_status', 'set_schema_aggregation_endpoint_status', 'set_schema_framework_status',
-		'set_x_card_status', 'set_xml_sitemap_status', 'update_archive_and_special_page_seo_settings', 'update_author_schema',
+		'set_x_card_status', 'set_xml_sitemap_status', 'update_archive_and_special_page_seo_settings', 'update_author_schema', 'update_author_seo_data',
 		'update_post_seo_data', 'update_site_representation', 'update_term_seo_data',
 	],
-	wpforms: [ 'get_form', 'get_form_stats', 'list_forms' ],
+	wpforms: [ 'add_field', 'create_form', 'describe_editing_schema', 'get_form', 'get_form_stats', 'list_forms', 'update_field', 'update_form_settings' ],
 	'rank-math': [
 		'audit_site_seo', 'create_ai_visibility_brand', 'fix_site_seo', 'get_404_logs', 'get_ai_visibility_brand_insights',
 		'get_ai_visibility_brand_queries', 'get_ai_visibility_overview', 'get_link_report', 'get_post_links', 'get_post_schema',
@@ -27,8 +27,8 @@ const EXPECTED = {
 	backwpup: [ 'cancel_job', 'get_backup_history', 'list_jobs', 'run_job' ],
 };
 
-// WPForms offers no write until its own write-access toggle is on, so it has no write scope here.
-const SCOPES = [ 'integration:yoast-seo:read', 'integration:yoast-seo:write', 'integration:wpforms:read', 'integration:rank-math:read', 'integration:rank-math:write', 'integration:backwpup:read', 'integration:backwpup:write' ];
+// WPForms 2.0.5 offers its writes unless its own write-access toggle was saved off.
+const SCOPES = [ 'integration:yoast-seo:read', 'integration:yoast-seo:write', 'integration:wpforms:read', 'integration:wpforms:write', 'integration:rank-math:read', 'integration:rank-math:write', 'integration:backwpup:read', 'integration:backwpup:write' ];
 
 test.describe( 'Plugins as they are once set up', () => {
 	let restore: () => void;
@@ -136,7 +136,7 @@ test.describe( 'Plugins as they are once set up', () => {
 				const archive = await call( 'yoast_seo_update_archive_and_special_page_seo_settings', { target: 'search_page', seo_title, confirm: true } );
 				expect( archive.result?.isError, `archive: ${ seo_title }` ).toBe( true );
 			}
-			expect( wp( 'option', 'get', 'wpseo_taxonomy_meta', '--format=json' ).toLowerCase() ).not.toMatch( /cf_|ct_/ );
+			expect( wp( 'option', 'get', 'wpseo_taxonomy_meta', '--format=json' ).toLowerCase() ).not.toMatch( /%%\s*c[ft]_/ );
 			expect( wp( 'option', 'get', 'wpseo_titles', '--format=json' ).toLowerCase() ).not.toMatch( /%%\s*c[ft]_/ );
 
 			const elsewhere = await call( 'yoast_seo_update_term_seo_data', { term_id: Number( category ), canonical: 'https://elsewhere.example/mugs', confirm: true } );

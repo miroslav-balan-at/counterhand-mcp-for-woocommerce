@@ -11,11 +11,12 @@ import { adminStatePath, patchOption, patchSettings, wp } from '../support/store
  */
 const EXPECTED = {
 	'yoast-seo': [
-		'get_post_seo_data', 'get_readability_scores', 'get_seo_scores', 'set_llms_txt_status', 'set_open_graph_status',
-		'set_schema_aggregation_endpoint_status', 'set_schema_framework_status', 'set_x_card_status', 'set_xml_sitemap_status',
-		'update_post_seo_data', 'update_site_representation',
+		'get_archive_and_special_page_seo_settings', 'get_author_seo_data', 'get_post_seo_data', 'get_readability_scores', 'get_seo_scores', 'get_term_seo_data',
+		'set_llms_txt_status', 'set_open_graph_status', 'set_schema_aggregation_endpoint_status', 'set_schema_framework_status',
+		'set_x_card_status', 'set_xml_sitemap_status', 'update_archive_and_special_page_seo_settings', 'update_author_schema', 'update_author_seo_data',
+		'update_post_seo_data', 'update_site_representation', 'update_term_seo_data',
 	],
-	wpforms: [ 'get_form', 'get_form_stats', 'list_forms' ],
+	wpforms: [ 'add_field', 'create_form', 'describe_editing_schema', 'get_form', 'get_form_stats', 'list_forms', 'update_field', 'update_form_settings' ],
 	'rank-math': [
 		'audit_site_seo', 'create_ai_visibility_brand', 'fix_site_seo', 'get_404_logs', 'get_ai_visibility_brand_insights',
 		'get_ai_visibility_brand_queries', 'get_ai_visibility_overview', 'get_link_report', 'get_post_links', 'get_post_schema',
@@ -26,8 +27,8 @@ const EXPECTED = {
 	backwpup: [ 'cancel_job', 'get_backup_history', 'list_jobs', 'run_job' ],
 };
 
-// WPForms offers no write until its own write-access toggle is on, so it has no write scope here.
-const SCOPES = [ 'integration:yoast-seo:read', 'integration:yoast-seo:write', 'integration:wpforms:read', 'integration:rank-math:read', 'integration:rank-math:write', 'integration:backwpup:read', 'integration:backwpup:write' ];
+// WPForms 2.0.5 offers its writes unless its own write-access toggle was saved off.
+const SCOPES = [ 'integration:yoast-seo:read', 'integration:yoast-seo:write', 'integration:wpforms:read', 'integration:wpforms:write', 'integration:rank-math:read', 'integration:rank-math:write', 'integration:backwpup:read', 'integration:backwpup:write' ];
 
 test.describe( 'Plugins as they are once set up', () => {
 	let restore: () => void;
@@ -122,6 +123,30 @@ test.describe( 'Plugins as they are once set up', () => {
 			expect( refused.result?.isError, canonical ).toBe( true );
 		}
 		expect( wp( 'post', 'meta', 'get', product, '_yoast_wpseo_canonical' ) ).not.toContain( 'elsewhere' );
+	} );
+
+	test( 'Yoast\'s term and archive writes are held to the same rules as its post writes', async () => {
+		const category = wp( 'term', 'create', 'product_cat', 'Inventory category', '--porcelain' ).trim();
+		const titles = wp( 'option', 'get', 'wpseo_titles', '--format=json' );
+
+		try {
+			for ( const seo_title of [ '%%cf__probe_secret%%', '%%c%aaf__probe_secret%%', '%%CT_product_visibility%%' ] ) {
+				const term = await call( 'yoast_seo_update_term_seo_data', { term_id: Number( category ), seo_title, confirm: true } );
+				expect( term.result?.isError, `term: ${ seo_title }` ).toBe( true );
+				const archive = await call( 'yoast_seo_update_archive_and_special_page_seo_settings', { target: 'search_page', seo_title, confirm: true } );
+				expect( archive.result?.isError, `archive: ${ seo_title }` ).toBe( true );
+			}
+			expect( wp( 'option', 'get', 'wpseo_taxonomy_meta', '--format=json' ).toLowerCase() ).not.toMatch( /%%\s*c[ft]_/ );
+			expect( wp( 'option', 'get', 'wpseo_titles', '--format=json' ).toLowerCase() ).not.toMatch( /%%\s*c[ft]_/ );
+
+			const elsewhere = await call( 'yoast_seo_update_term_seo_data', { term_id: Number( category ), canonical: 'https://elsewhere.example/mugs', confirm: true } );
+			expect( elsewhere.result?.isError, 'a term canonical elsewhere' ).toBe( true );
+			const here = await call( 'yoast_seo_update_term_seo_data', { term_id: Number( category ), canonical: '/shop/mugs', seo_title: '%%term_title%% %%sep%% %%sitename%%', confirm: true } );
+			expect( here.result?.isError, JSON.stringify( here ) ).toBe( false );
+		} finally {
+			wp( 'option', 'update', 'wpseo_titles', titles, '--format=json' );
+			wp( 'term', 'delete', 'product_cat', category );
+		}
 	} );
 
 	test( 'a Rank Math template cannot read protected meta, on any of its writes', async () => {

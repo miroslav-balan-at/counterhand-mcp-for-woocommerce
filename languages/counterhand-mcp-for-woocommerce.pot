@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T15:10:36+00:00\n"
+"POT-Creation-Date: 2026-12-12T22:26:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: counterhand-mcp-for-woocommerce\n"
@@ -53,7 +53,7 @@ msgid "SEO data on any post, page or product its owner can edit, including draft
 msgstr ""
 
 #: src/Features/Abilities/KnownPluginCopy.php:43
-msgid "Your forms. With WPForms Pro this includes submissions, which are personal data. Form editing also needs WPForms' own write access, under WPForms » Tools » AI MCP."
+msgid "Your forms. With WPForms Pro this includes submissions, which are personal data. Form editing also needs WPForms' own write access, under WPForms » Tools » AI MCP, which is on unless someone switched it off."
 msgstr ""
 
 #: src/Features/Abilities/KnownPluginCopy.php:44
@@ -61,7 +61,7 @@ msgid "Your backup jobs and recent backups, and starting or cancelling a backup.
 msgstr ""
 
 #: src/Features/Abilities/KnownPluginCopy.php:51
-msgid "See titles, permalinks, status and SEO fields of any post, page, product or category the approving user can edit, including drafts, and the SEO settings of archives and special pages."
+msgid "See titles, permalinks, status and SEO fields of any post, page, product or category the approving user can edit, including drafts, the SEO settings of archives and special pages, and the SEO fields of author archives with the author's display name."
 msgstr ""
 
 #: src/Features/Abilities/KnownPluginCopy.php:52
@@ -85,6 +85,10 @@ msgid "Change site-wide SEO settings, including noindex for the whole site and w
 msgstr ""
 
 #: src/Features/Abilities/KnownPluginCopy.php:63
+msgid "Create forms and change their fields, title, description and submit button. Visitors see a change on every page that shows the form. Notifications and confirmations stay out of reach. Every change needs explicit confirmation."
+msgstr ""
+
+#: src/Features/Abilities/KnownPluginCopy.php:64
 msgid "List backup jobs and recent backups, start a backup now or cancel a running one. A full backup can load the server for several minutes. Every call needs explicit confirmation."
 msgstr ""
 
@@ -203,7 +207,7 @@ msgid "Move stored form messages to the trash. Every removal needs explicit conf
 msgstr ""
 
 #: src/Features/McpApps/AppViewCatalog.php:69
-#: src/Features/Settings/SettingsFeature.php:135
+#: src/Features/Settings/SettingsFeature.php:137
 msgid "Counterhand"
 msgstr ""
 
@@ -364,7 +368,7 @@ msgstr ""
 #: src/Features/OAuth/View/ConsentScope.php:36
 #: src/Features/OAuth/View/templates/consent.php:124
 #: src/Features/OAuth/View/templates/consent.php:160
-#: src/Features/Settings/SettingsFeature.php:77
+#: src/Features/Settings/SettingsFeature.php:79
 msgid "Counterhand MCP"
 msgstr ""
 
@@ -598,8 +602,8 @@ msgstr ""
 
 #: src/Features/Playground/ChatNotesFeature.php:60
 #: src/Features/Playground/PlaygroundFeature.php:141
-#: src/Features/Settings/SettingsFeature.php:204
-#: src/Features/Settings/SettingsFeature.php:218
+#: src/Features/Settings/SettingsFeature.php:206
+#: src/Features/Settings/SettingsFeature.php:220
 msgid "Not allowed."
 msgstr ""
 
@@ -1843,23 +1847,23 @@ msgstr ""
 msgid "The install failed."
 msgstr ""
 
-#: src/Features/Settings/SettingsFeature.php:54
+#: src/Features/Settings/SettingsFeature.php:56
 msgid "Source on GitHub"
 msgstr ""
 
-#: src/Features/Settings/SettingsFeature.php:55
+#: src/Features/Settings/SettingsFeature.php:57
 msgid "Sponsor"
 msgstr ""
 
-#: src/Features/Settings/SettingsFeature.php:102
+#: src/Features/Settings/SettingsFeature.php:104
 msgid "AI Chat"
 msgstr ""
 
-#: src/Features/Settings/SettingsFeature.php:134
+#: src/Features/Settings/SettingsFeature.php:136
 msgid "AI access on"
 msgstr ""
 
-#: src/Features/Settings/SettingsFeature.php:134
+#: src/Features/Settings/SettingsFeature.php:136
 msgid "AI access off"
 msgstr ""
 

@@ -31,6 +31,8 @@ final readonly class SettingsFeature implements FeatureInterface {
 
 	public function register(): void {
 		add_action( 'admin_menu', [ $this, 'add_menu' ] );
+		// WordPress 7.2 answers an unregistered page as not found, before the access check older versions ran.
+		add_action( 'wp_admin_page_not_found', [ $this, 'redirect_other_plugins' ] );
 		add_action( 'admin_page_access_denied', [ $this, 'redirect_other_plugins' ] );
 		add_action( 'admin_init', [ $this, 'register_settings' ] );
 		add_action( 'admin_enqueue_scripts', [ $this->assets, 'enqueue' ] );

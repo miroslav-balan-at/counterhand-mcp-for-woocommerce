@@ -1,11 +1,11 @@
-=== Counterhand MCP for WooCommerce – WooCommerce MCP Server & AI Agent for Claude, ChatGPT & More ===
+=== Counterhand MCP for WooCommerce – MCP Server & AI Agent for Claude, ChatGPT & More ===
 Contributors: mirumd
 Donate link: https://github.com/sponsors/miroslav-balan-at
 Tags: woocommerce, mcp, woocommerce mcp, ai agent, claude
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.1.3
+Stable tag: 2.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -252,21 +252,24 @@ Yes. Each site of a network has its own connections, its own switch and its own 
 
 == Changelog ==
 
+= 2.1.4 =
+* Tested with WordPress 7.2.
+* Fixed: on WordPress 7.2 the old Other plugins address showed "The requested page does not exist." instead of opening Access › Other plugins.
+* Fixed: on a new store, switching AI access on could leave /mcp at "page not found" until the permalinks were saved again.
+* Changed: Yoast SEO 28.9 and 29.0 add SEO data for categories, archives and author archives, and WPForms 2.0.5 offers form editing unless its own write access was switched off. The consent text for both says what an app can then read and change; every change still asks first.
+* Changed: Overview's invitation to review the plugin also reaches people who use only the chat in wp-admin.
+
 = 2.1.3 =
 * New: update_order corrects an order that is still waiting for payment (products, shipping, fees, coupons, addresses, payment method); WooCommerce recalculates the totals. It asks first and refuses an order that no longer needs payment.
 * Fixed: Claude Code with several sessions open kept losing its connection ("Needs authentication"), because sessions that refreshed at the same moment were refused. Within 60 seconds of a refresh the same request now gets the same new tokens, and the previous access token keeps working for that minute.
 * Fixed: on stores where another plugin brings the official MCP adapter (Elementor does), MCP requests made the adapter log that its own abilities did not exist.
 
-= 2.1.2 =
-* Fixed: a product field an app found through describe_woocommerce_fields, such as tags, dimensions or Germanized's unit price, was refused when the app sent it as text, as Claude Code does.
-* Fixed: creating or updating a product or variation with a Germanized unit, delivery time or manufacturer that does not exist is refused, instead of Germanized clearing it or inventing one while reporting success.
-
 Older releases are listed in CHANGELOG.md in the plugin's GitHub repository.
 
 == Upgrade Notice ==
 
+= 2.1.4 =
+Tested with WordPress 7.2, and the consent text names what Yoast SEO 29.0 and WPForms 2.0.5 newly offer.
+
 = 2.1.3 =
 Apps with several sessions keep their connection when they refresh at once, and unpaid orders can be corrected with update_order.
-
-= 2.1.2 =
-Product fields sent as text by Claude Code are accepted, and Germanized terms that do not exist are refused instead of cleared.

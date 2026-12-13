@@ -2,7 +2,14 @@
 
 The two most recent releases are also in `readme.txt`; everything older lives here.
 
-## Unreleased
+## 2.1.4
+
+* Changed: tested with WordPress 7.2, and the readme says so. WordPress.org leaves a plugin whose "Tested up to" is older than the current release out of its search.
+* Fixed: on WordPress 7.2 the old Other plugins address (`counterhand-mcp-integrations`) answered "The requested page does not exist." instead of leading to Access › Other plugins. WordPress 7.2 refuses an unregistered admin page as not found (`wp_admin_page_not_found`) before the access check the redirect listened on, so it now listens on both.
+* Changed: Yoast SEO 29.0 adds `get-author-seo-data` and `update-author-seo-data`: the SEO title, description and noindex of an author archive, for users the person can edit. The Yoast policy already holds every string argument of every Yoast write, so the new write cannot store a template that reads custom fields. The read wording on the consent screen names author archives.
+* Changed: WPForms 2.0.5 switches its own write access on unless someone saved it off, so a fresh store offers its form-editing abilities. They reach a form's title, description, submit text and field properties, never notifications or confirmations; the consent text now says so, and that the toggle is on by default.
+* Changed: Overview's review invitation also appears for someone who uses only the chat in wp-admin, once an AI model is set, not only once an app is connected.
+* Changed: the readme title, tags and first lines name the WooCommerce MCP server, and the title keeps "WooCommerce" to "for WooCommerce", as the trademark rule asks.
 
 * Changed: Yoast SEO 28.9 adds SEO data for categories and archives and the author schema of users. The consent text for Yoast now names them, including that a write can publish a user's pronouns and social profiles. The checks already made on its post writes (no snippet variables that read custom fields or terms, no canonical on another site) hold for the new writes too, and a test proves it.
 * Fixed: on a new store, switching AI access on could leave `/mcp` and `/mcp-authorize` at 404. A store starts with access off, so the first flush of the rewrite rules after activation (WooCommerce makes one on its first request) dropped them, and switching access on did not bring them back. Switching it on or off now rebuilds the rules once on the next request, after every plugin has added its own, as WooCommerce queues its own flush.

@@ -464,10 +464,10 @@ final readonly class GeneratedTool implements ToolInterface, ReversibleToolInter
 	 */
 	private function shape( RestResult $result ): array {
 		if ( ! $this->operation->operation->returns_collection() ) {
-			return [ $this->resource->singular => $result->item() ];
+			return [ $this->resource->singular => $this->resource->redacted( $result->item() ) ];
 		}
 
-		$items = $result->items();
+		$items = array_map( [ $this->resource, 'redacted' ], $result->items() );
 
 		return [
 			$this->resource->plural => $items,

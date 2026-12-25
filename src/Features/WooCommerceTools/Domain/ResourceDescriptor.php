@@ -32,6 +32,7 @@ final readonly class ResourceDescriptor {
 	 * @param MetaOwner|null            $meta        Which metadata table this resource's custom fields live in; null offers none.
 	 * @param list<string>              $requires_functions Functions the plugins define, for a resource on routes that exist without them.
 	 * @param array<string, mixed>      $meta_write_parameters Sent with every custom field write, which goes through the item route.
+	 * @param RecordRedaction|null      $redaction   Applied to every record a tool returns.
 	 */
 	public function __construct(
 		public string $id,
@@ -46,7 +47,16 @@ final readonly class ResourceDescriptor {
 		public ?MetaOwner $meta = null,
 		public array $requires_functions = [],
 		public array $meta_write_parameters = [],
+		public ?RecordRedaction $redaction = null,
 	) {}
+
+	/**
+	 * @param  array<string, mixed> $record
+	 * @return array<string, mixed>
+	 */
+	public function redacted( array $record ): array {
+		return null === $this->redaction ? $record : $this->redaction->redact( $record );
+	}
 
 	/** False while a plugin behind a route that exists anyway is off. */
 	public function is_plugin_loaded(): bool {

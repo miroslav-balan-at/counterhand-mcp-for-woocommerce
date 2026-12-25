@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Counterhand\Features\WooCommerceTools\Descriptors;
 
 use Counterhand\Features\WooCommerceTools\Domain\DescriptorProvider;
+use Counterhand\Features\WooCommerceTools\Domain\BatchDescriptor;
 use Counterhand\Features\WooCommerceTools\Domain\FieldProfile;
 use Counterhand\Features\WooCommerceTools\Domain\MetaOwner;
 use Counterhand\Features\WooCommerceTools\Domain\Operation;
@@ -163,7 +164,8 @@ final readonly class OrderDescriptors implements DescriptorProvider {
 				new FieldProfile( [ 'status' ], [ 'id', 'number', 'status' ], false ),
 				'',
 				'Move an order to a different status. This may email the customer — "completed" sends the completion email — so only do it when the user has asked for the change. The allowed statuses are this store\'s own, including any a plugin has added. To record why the status changed, follow up with add_order_note.',
-				requires_confirmation: true
+				requires_confirmation: true,
+				batch: new BatchDescriptor( ToolName::from( 'batch_update_order_statuses' ) )
 			),
 		];
 	}

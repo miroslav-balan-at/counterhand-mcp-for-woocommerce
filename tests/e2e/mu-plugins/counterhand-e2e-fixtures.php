@@ -367,3 +367,13 @@ add_filter(
 		return $request;
 	}
 );
+
+// Counts how often WooCommerce clears a store-wide product cache, which a batch should do once.
+add_action(
+	'delete_transient_wc_products_onsale',
+	static function (): void {
+		if ( get_option( 'counterhand_e2e_count_cache_clearing' ) ) {
+			update_option( 'counterhand_e2e_cache_clearings', (int) get_option( 'counterhand_e2e_cache_clearings', 0 ) + 1, false );
+		}
+	}
+);

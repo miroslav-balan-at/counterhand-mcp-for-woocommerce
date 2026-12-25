@@ -90,7 +90,7 @@ final class ToolSectionTest extends TestCase {
 	 */
 	public function test_advanced_holds_only_what_must_never_be_pre_ticked(): void {
 		$this->assertSame(
-			[ ToolGroup::Gateways, ToolGroup::Settings, ToolGroup::System, ToolGroup::Changes ],
+			[ ToolGroup::Gateways, ToolGroup::Settings, ToolGroup::System, ToolGroup::Webhooks, ToolGroup::Changes ],
 			ToolSection::Advanced->groups()
 		);
 	}

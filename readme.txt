@@ -44,16 +44,16 @@ Your store gets one MCP endpoint at `https://yourstore.com/mcp`, and apps connec
 * **Revoke anytime** — Connect apps › Connected apps lists every app; one click cuts off its access.
 * **Opt-in activity log** — record every tool call, with names, addresses, emails and phone numbers masked before storage, configurable retention and one-click clearing.
 
-= 132 tools, in areas you switch on one by one =
+= 139 tools, in areas you switch on one by one =
 
 Every area is its own switch on the Access screen, with Can read and Can change as separate switches. A fresh install exposes **Products, Orders and Reports, read-only** — everything else is off until you turn it on, and upgrading never widens what your store exposes.
 
-* **Catalog** — Products (11), Categories & tags (25), Variations (5), Reviews (5), Coupons (8)
-* **Sales** — Orders (11), Refunds (4), Customers (3)
+* **Catalog** — Products (12), Categories & tags (25), Variations (6), Reviews (5), Coupons (8)
+* **Sales** — Orders (12), Refunds (4), Customers (3)
 * **Insights** — Reports (8)
 * **Content** — Posts & pages (10)
 * **Store setup** — Shipping (14), Taxes (8), Reference data (7)
-* **Advanced** — Store settings (4), Payment gateways (3), System & maintenance (4), Undo history (2)
+* **Advanced** — Store settings (4), Payment gateways (3), System & maintenance (4), Webhooks (4), Undo history (2)
 
 Tools delegate to WooCommerce's own REST controllers, so validation, stock handling and HPOS compatibility behave exactly like the standard API. Their input schemas are read from those controllers at runtime rather than copied into this plugin, so a WooCommerce update that adds a field surfaces it automatically, and one that removes a field cannot leave a tool advertising it.
 
@@ -185,7 +185,7 @@ Three things have to agree before a tool is callable: its area is switched on un
 
 = Can an assistant break my store? =
 
-The things that could are gated separately. Store settings, payment gateways and system maintenance are their own areas, off by default, sitting behind a folded Advanced heading that is never pre-ticked; each of their write tools requires an explicit confirmation; and the maintenance routines that cannot be undone are refused whatever an assistant sends. Calls to those three areas are recorded in Activity even if you have recording switched off.
+The things that could are gated separately. Store settings, payment gateways, system maintenance and webhooks are their own areas, off by default, sitting behind a folded Advanced heading that is never pre-ticked. Every write to settings, gateways and maintenance requires an explicit confirmation, and the maintenance routines that cannot be undone are refused whatever an assistant sends. An assistant can rename, pause or disable a webhook without asking, because that only stops data leaving, and deleting one needs confirmation; creating, resuming or redirecting one is left to you in WooCommerce. Calls to those four areas are recorded in Activity even if you have recording switched off.
 
 = Can I connect a client that only supports bearer headers? =
 

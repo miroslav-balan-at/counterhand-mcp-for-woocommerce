@@ -158,9 +158,11 @@ final class RoutePermissionProbeTest extends TestCase {
 	/** A cron run sends one person's report after another's, and an Action Scheduler batch runs several owners' items. */
 	public function test_each_user_gets_their_own_answer_within_one_request(): void {
 		$user = 1;
-		Functions\when( 'get_current_user_id' )->alias( static function () use ( &$user ): int {
-			return $user;
-		} );
+		Functions\when( 'get_current_user_id' )->alias(
+			static function () use ( &$user ): int {
+				return $user;
+			}
+		);
 
 		$probe = $this->probe(
 			new FakeRestServer(

@@ -68,7 +68,16 @@ final class RewriteRefreshTest extends TestCase {
 	public function test_saving_other_settings_does_not_flush(): void {
 		$refresh = new RewriteRefresh();
 
-		$refresh->queue_when_switched( [ 'enabled' => true, 'rate_limit_per_minute' => 60 ], [ 'enabled' => true, 'rate_limit_per_minute' => 30 ] );
+		$refresh->queue_when_switched(
+			[
+				'enabled'               => true,
+				'rate_limit_per_minute' => 60,
+			],
+			[
+				'enabled'               => true,
+				'rate_limit_per_minute' => 30,
+			]
+		);
 		$refresh->flush_queued();
 
 		self::assertSame( 0, $this->flushes );

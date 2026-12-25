@@ -20,9 +20,9 @@ defined( 'ABSPATH' ) || exit;
  */
 final readonly class ToolDispatcher implements ToolDispatcherInterface {
 
-	private const CONFIRM_ARGUMENT = 'confirm';
+	private const CONFIRM_ARGUMENT = BatchItems::CONFIRM_ARGUMENT;
 
-	private const PREVIEW_ARGUMENT = 'preview';
+	private const PREVIEW_ARGUMENT = BatchItems::PREVIEW_ARGUMENT;
 
 	private const UNDO_UNAVAILABLE = 'undo_unavailable';
 
@@ -123,7 +123,7 @@ final readonly class ToolDispatcher implements ToolDispatcherInterface {
 	private function gated_schema( ToolInterface $tool ): array {
 		$schema = $tool->input_schema();
 
-		if ( $tool instanceof ReversibleToolInterface && $tool->is_reversible() ) {
+		if ( self::previews( $tool ) ) {
 			$schema['properties'][ self::PREVIEW_ARGUMENT ] = [
 				'type'        => 'boolean',
 				'description' => 'Set true to see what this would change, field by field, without saving anything. Needs no confirmation.',
@@ -221,18 +221,24 @@ final readonly class ToolDispatcher implements ToolDispatcherInterface {
 	 * @param array<string, mixed> $arguments
 	 */
 	private static function asks_unsupported_preview( ToolInterface $tool, array $arguments ): bool {
-		if ( ! array_key_exists( self::PREVIEW_ARGUMENT, $arguments ) || in_array( $arguments[ self::PREVIEW_ARGUMENT ], [ false, 0, '0', 'false', '', null ], true ) ) {
+		if ( ! BatchItems::asks_for_preview( $arguments ) ) {
 			return false;
 		}
 
 		$declares_its_own = isset( $tool->input_schema()['properties'][ self::PREVIEW_ARGUMENT ] );
 
-		return ! $tool->is_read_only() && ! $declares_its_own && ! ( $tool instanceof ReversibleToolInterface && $tool->is_reversible() );
+		return ! $tool->is_read_only() && ! $declares_its_own && ! self::previews( $tool );
 	}
 
 	/** @param array<string, mixed> $arguments */
 	private static function is_preview( ToolInterface $tool, array $arguments ): bool {
-		return true === ( $arguments[ self::PREVIEW_ARGUMENT ] ?? false ) && $tool instanceof ReversibleToolInterface && $tool->is_reversible();
+		return true === ( $arguments[ self::PREVIEW_ARGUMENT ] ?? false ) && self::previews( $tool );
+	}
+
+	private static function previews( ToolInterface $tool ): bool {
+		$target = $tool instanceof BatchToolInterface ? $tool->item_tool() : $tool;
+
+		return $target instanceof ReversibleToolInterface && $target->is_reversible();
 	}
 
 	/**
@@ -273,6 +279,10 @@ final readonly class ToolDispatcher implements ToolDispatcherInterface {
 	 * @return array<string, mixed>
 	 */
 	private function run( ToolInterface $tool, array $arguments, AuthenticatedAgent $agent ): array {
+		if ( $tool instanceof BatchToolInterface ) {
+			return $this->run_batch( $tool, $arguments, $agent );
+		}
+
 		unset( $arguments[ self::PREVIEW_ARGUMENT ] );
 
 		if ( $tool instanceof AgentAwareToolInterface ) {
@@ -313,6 +323,123 @@ final readonly class ToolDispatcher implements ToolDispatcherInterface {
 				...$data,
 				'change_id' => $change_id,
 			];
+	}
+
+	/**
+	 * The items arrive validated (validate_batch), so a mistake in one has already refused
+	 * the call with nothing saved. Each is then its own call: one the store refuses does
+	 * not stop the rest, and the result says which were saved.
+	 *
+	 * @param  array<string, mixed> $arguments
+	 * @return array<string, mixed>
+	 */
+	private function run_batch( BatchToolInterface&ToolInterface $batch, array $arguments, AuthenticatedAgent $agent ): array {
+		$items   = BatchItems::of( $arguments ) ?? [];
+		$results = $batch->run_together( $items, fn (): array => $this->run_items( $batch->item_tool(), $items, self::is_preview( $batch, $arguments ), $agent ) );
+		$failed  = count( array_filter( $results, static fn ( array $result ): bool => isset( $result['error'] ) ) );
+
+		return [
+			'results'   => $results,
+			'succeeded' => count( $results ) - $failed,
+			'failed'    => $failed,
+		];
+	}
+
+	/**
+	 * @param  list<array<string, mixed>> $items
+	 * @return list<array<string, mixed>>
+	 */
+	private function run_items( ToolInterface $item_tool, array $items, bool $preview, AuthenticatedAgent $agent ): array {
+		$results = [];
+
+		foreach ( $items as $index => $item ) {
+			$flags = match ( true ) {
+				$preview                                       => [ self::PREVIEW_ARGUMENT => true ],
+				$this->needs_confirmation( $item_tool, $item ) => [ self::CONFIRM_ARGUMENT => true ],
+				default                                        => [],
+			};
+
+			$outcome   = $this->dispatch( $item_tool->name(), [ ...$item, ...$flags ], $agent );
+			$results[] = $outcome->is_error()
+				? [
+					'index' => $index,
+					'saved' => false,
+					'error' => $outcome->message,
+				]
+				: [
+					'index' => $index,
+					'saved' => ! $preview,
+					...self::item_result( $item, $outcome->data ),
+				];
+		}
+
+		return $results;
+	}
+
+	/**
+	 * Each item is validated as a call of the item tool, which decodes and sanitizes it the
+	 * way that tool alone would: the batch's own schema would sanitize a list sent as text
+	 * into an empty one. Every item is checked before any is written.
+	 *
+	 * @param  array<string, mixed> $arguments
+	 * @return array<string, mixed>|\WP_Error
+	 */
+	private function validate_batch( BatchToolInterface $batch, array $arguments ): array|\WP_Error {
+		$items = BatchItems::of( $arguments );
+
+		if ( BatchItems::an_item_asks_for_preview( $arguments ) ) {
+			return new \WP_Error( 'counterhand_batch_item_preview', 'Nothing was saved. preview applies to the whole list: send it once, beside items, not inside an item.' );
+		}
+
+		if ( null === $items || [] === $items || count( $items ) > $batch->maximum_items() ) {
+			return new \WP_Error( 'counterhand_batch_size', sprintf( 'items must be a list of 1 to %d objects, each the arguments of %s. Nothing was saved; split a longer list into several calls.', $batch->maximum_items(), $batch->item_tool()->name() ) );
+		}
+
+		$validated = [];
+		$refused   = [];
+		foreach ( $items as $index => $item ) {
+			$checked = $this->validate_arguments( $batch->item_tool(), $item );
+
+			if ( is_wp_error( $checked ) ) {
+				$refused[] = sprintf( 'items[%d]: %s', $index, $checked->get_error_message() );
+				continue;
+			}
+
+			$validated[] = $checked;
+		}
+
+		if ( [] !== $refused ) {
+			return new \WP_Error( 'counterhand_batch_invalid', 'Nothing was saved, because these items are not valid: ' . implode( ' ', $refused ) );
+		}
+
+		// Only a real true confirms, and anything that asks for a dry run gets one: a
+		// preview sent as "true" once saved every item.
+		return [
+			...( array_key_exists( self::CONFIRM_ARGUMENT, $arguments ) ? [ self::CONFIRM_ARGUMENT => true === $arguments[ self::CONFIRM_ARGUMENT ] ] : [] ),
+			...( BatchItems::asks_for_preview( $arguments ) ? [ self::PREVIEW_ARGUMENT => true ] : [] ),
+			BatchToolInterface::ITEMS => $validated,
+		];
+	}
+
+	/**
+	 * The fields an item sent, as stored now, rather than whole records: twenty-five
+	 * products with their descriptions would crowd out what the model needs.
+	 *
+	 * @param  array<string, mixed> $item
+	 * @param  array<string, mixed> $data
+	 * @return array<string, mixed>
+	 */
+	private static function item_result( array $item, array $data ): array {
+		if ( true === ( $data[ self::PREVIEW_ARGUMENT ] ?? false ) ) {
+			return [ 'changes' => $data['changes'] ?? [] ];
+		}
+
+		$records = array_values( array_filter( $data, 'is_array' ) );
+
+		return [
+			'record' => array_intersect_key( $records[0] ?? [], array_flip( [ 'id', ...array_keys( $item ) ] ) ),
+			...array_intersect_key( $data, array_flip( [ 'change_id', self::UNDO_UNAVAILABLE ] ) ),
+		];
 	}
 
 	private function keeps_history_for( AuthenticatedAgent $agent ): bool {
@@ -422,6 +549,10 @@ final readonly class ToolDispatcher implements ToolDispatcherInterface {
 			return false;
 		}
 
+		if ( $tool instanceof BatchToolInterface ) {
+			return $this->batch_needs_confirmation( $tool, $arguments );
+		}
+
 		if ( $tool->requires_confirmation() ) {
 			return true;
 		}
@@ -432,6 +563,29 @@ final readonly class ToolDispatcher implements ToolDispatcherInterface {
 
 		foreach ( $tool->fields_needing_confirmation() as $field ) {
 			if ( array_key_exists( $field, $arguments ) && false !== $arguments[ $field ] ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Fails closed: a list that cannot be read here asks the person whenever any item could
+	 * need them, because the pipeline may still read it later.
+	 *
+	 * @param array<string, mixed> $arguments
+	 */
+	private function batch_needs_confirmation( BatchToolInterface $batch, array $arguments ): bool {
+		$item_tool = $batch->item_tool();
+		$items     = BatchItems::of( $arguments );
+
+		if ( null === $items ) {
+			return $item_tool->requires_confirmation() || ( $item_tool instanceof ConditionalConfirmationInterface && [] !== $item_tool->fields_needing_confirmation() );
+		}
+
+		foreach ( $items as $item ) {
+			if ( $this->needs_confirmation( $item_tool, $item ) ) {
 				return true;
 			}
 		}
@@ -502,6 +656,10 @@ final readonly class ToolDispatcher implements ToolDispatcherInterface {
 	}
 
 	private function validate_arguments( ToolInterface $tool, array $arguments ): array|\WP_Error {
+		if ( $tool instanceof BatchToolInterface ) {
+			return $this->validate_batch( $tool, $arguments );
+		}
+
 		$schema = $this->gated_schema( $tool );
 
 		// Enforced by confirmed_arguments(), whose refusal tells the model what to do. Core's

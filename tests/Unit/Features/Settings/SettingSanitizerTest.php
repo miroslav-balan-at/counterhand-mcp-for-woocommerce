@@ -138,10 +138,10 @@ final class SettingSanitizerTest extends TestCase {
 	public function test_the_integrations_form_keeps_every_other_setting(): void {
 		Functions\when( 'get_option' )->justReturn(
 			[
-				'enabled'                => true,
-				'orders_write'           => true,
-				'rate_limit_per_minute'  => 7,
-				'integration_old_read'   => true,
+				'enabled'               => true,
+				'orders_write'          => true,
+				'rate_limit_per_minute' => 7,
+				'integration_old_read'  => true,
 			]
 		);
 

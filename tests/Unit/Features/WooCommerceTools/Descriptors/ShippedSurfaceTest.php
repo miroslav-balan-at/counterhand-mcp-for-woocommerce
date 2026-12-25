@@ -50,6 +50,7 @@ final class ShippedSurfaceTest extends TestCase {
 		'get_product'                          => [ 'products', 'products:read' ],
 		'create_product'                       => [ 'products', 'products:write' ],
 		'update_product'                       => [ 'products', 'products:write' ],
+		'batch_update_products'                => [ 'products', 'products:write' ],
 		'delete_product'                       => [ 'products', 'products:write' ],
 		'get_product_meta'                     => [ 'products', 'products:read' ],
 		'set_product_meta'                     => [ 'products', 'products:write' ],
@@ -83,6 +84,7 @@ final class ShippedSurfaceTest extends TestCase {
 		'get_product_variation'                => [ 'variations', 'variations:read' ],
 		'create_product_variation'             => [ 'variations', 'variations:write' ],
 		'update_product_variation'             => [ 'variations', 'variations:write' ],
+		'batch_update_product_variations'      => [ 'variations', 'variations:write' ],
 		'delete_product_variation'             => [ 'variations', 'variations:write' ],
 		'get_product_reviews'                  => [ 'reviews', 'reviews:read' ],
 		'get_product_review'                   => [ 'reviews', 'reviews:read' ],
@@ -93,7 +95,8 @@ final class ShippedSurfaceTest extends TestCase {
 		'get_order'                            => [ 'orders', 'orders:read' ],
 		'create_order'                         => [ 'orders', 'orders:write' ],
 		'update_order'                         => [ 'orders', 'orders:write' ],
-		'update_order_status'                => [ 'orders', 'orders:write' ],
+		'update_order_status'                  => [ 'orders', 'orders:write' ],
+		'batch_update_order_statuses'          => [ 'orders', 'orders:write' ],
 		'get_order_meta'                       => [ 'orders', 'orders:read' ],
 		'set_order_meta'                       => [ 'orders', 'orders:write' ],
 		'delete_order_meta'                    => [ 'orders', 'orders:write' ],
@@ -173,6 +176,10 @@ final class ShippedSurfaceTest extends TestCase {
 		'get_system_status_tools'              => [ 'system', 'system:read' ],
 		'get_system_status_tool'               => [ 'system', 'system:read' ],
 		'run_system_status_tool'               => [ 'system', 'system:write' ],
+		'get_webhooks'                         => [ 'webhooks', 'webhooks:read' ],
+		'get_webhook'                          => [ 'webhooks', 'webhooks:read' ],
+		'update_webhook'                       => [ 'webhooks', 'webhooks:write' ],
+		'delete_webhook'                       => [ 'webhooks', 'webhooks:write' ],
 		'get_store_overview'                   => [ 'reports', 'reports:read' ],
 		'describe_woocommerce_fields'          => [ 'products', 'products:read' ],
 		'get_contact_forms'                    => [ 'integration:contact-form-7', 'integration:contact-form-7:read' ],
@@ -277,6 +284,10 @@ final class ShippedSurfaceTest extends TestCase {
 				$scope = $operation->operation->intent()->scope_of( $resource->group );
 
 				$surface[ $operation->name->value ] = [ $resource->group->value, (string) $scope?->value ];
+
+				if ( null !== $operation->batch ) {
+					$surface[ $operation->batch->name->value ] = $surface[ $operation->name->value ];
+				}
 			}
 		}
 
@@ -346,8 +357,8 @@ final class ShippedSurfaceTest extends TestCase {
 	 * number too, rather than discovering later that a descriptor quietly
 	 * stopped being registered.
 	 */
-	public function test_the_surface_is_two_hundred_and_nine_tools(): void {
-		$this->assertCount( 209, $this->surface() );
+	public function test_the_surface_is_two_hundred_and_sixteen_tools(): void {
+		$this->assertCount( 216, $this->surface() );
 	}
 
 	/** The skill ships separately, so nothing else would notice a tool it names going away. */

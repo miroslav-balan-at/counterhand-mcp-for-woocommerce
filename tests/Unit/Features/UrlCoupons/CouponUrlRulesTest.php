@@ -48,8 +48,19 @@ final class CouponUrlRulesTest extends TestCase {
 			}
 		};
 
-		Functions\when( 'get_post_types' )->justReturn( [ 'post' => 'post', 'page' => 'page', 'product' => 'product' ] );
-		Functions\when( 'get_taxonomies' )->justReturn( [ 'category' => 'category', 'product_cat' => 'product_cat' ] );
+		Functions\when( 'get_post_types' )->justReturn(
+			[
+				'post'    => 'post',
+				'page'    => 'page',
+				'product' => 'product',
+			]
+		);
+		Functions\when( 'get_taxonomies' )->justReturn(
+			[
+				'category'    => 'category',
+				'product_cat' => 'product_cat',
+			]
+		);
 		Functions\when( 'get_option' )->justReturn(
 			[
 				'product/([^/]+)/?$'          => 'x',
@@ -68,27 +79,27 @@ final class CouponUrlRulesTest extends TestCase {
 	/** @return array<string, array{string, string, array<int, array<string, mixed>>, bool}> */
 	public static function links(): array {
 		return [
-			'distinctive'               => [ 'autumn-offer', '', [], true ],
-			'a category archive at the root' => [ 'new', '', [], false ],
+			'distinctive'                         => [ 'autumn-offer', '', [], true ],
+			'a category archive at the root'      => [ 'new', '', [], false ],
 			'a section only by its first letters' => [ 'go/summer', '', [], true ],
-			'a slug\'s own section'      => [ 'gourmet/summer', '', [], false ],
-			'a whole section'           => [ 'product', '', [], false ],
-			'the start of a section'    => [ 'prod', '', [], false ],
-			'another section'           => [ 'product-category', '', [], false ],
-			'inside a section'          => [ 'product/shirt', '', [], false ],
-			'the start of a slug'       => [ 'sale', '', [], false ],
-			'WordPress itself'          => [ 'wp-admin', '', [], false ],
-			'WooCommerce itself'        => [ 'wc-api', '', [], false ],
-			'the REST prefix'           => [ 'wp-json', '', [], false ],
-			'this plugin'               => [ 'mcp', '', [], false ],
-			'merely starting like feed' => [ 'feedback-offer', '', [], true ],
-			'uppercase'                 => [ 'Offer', '', [], false ],
-			'a leading slash'           => [ '/offer', '', [], false ],
-			'going up'                  => [ '../offer', '', [], false ],
-			'moved clear by the prefix' => [ 'product', 'go', [], true ],
-			'another coupon has it'     => [ 'autumn-offer', '', [ 7 => [ 'url' => 'autumn-offer' ] ], false ],
-			'it would capture another'  => [ 'autumn', '', [ 7 => [ 'url' => 'autumn-offer' ] ], false ],
-			'its own link'              => [ 'autumn-offer', '', [ 5 => [ 'url' => 'autumn-offer' ] ], true ],
+			'a slug\'s own section'               => [ 'gourmet/summer', '', [], false ],
+			'a whole section'                     => [ 'product', '', [], false ],
+			'the start of a section'              => [ 'prod', '', [], false ],
+			'another section'                     => [ 'product-category', '', [], false ],
+			'inside a section'                    => [ 'product/shirt', '', [], false ],
+			'the start of a slug'                 => [ 'sale', '', [], false ],
+			'WordPress itself'                    => [ 'wp-admin', '', [], false ],
+			'WooCommerce itself'                  => [ 'wc-api', '', [], false ],
+			'the REST prefix'                     => [ 'wp-json', '', [], false ],
+			'this plugin'                         => [ 'mcp', '', [], false ],
+			'merely starting like feed'           => [ 'feedback-offer', '', [], true ],
+			'uppercase'                           => [ 'Offer', '', [], false ],
+			'a leading slash'                     => [ '/offer', '', [], false ],
+			'going up'                            => [ '../offer', '', [], false ],
+			'moved clear by the prefix'           => [ 'product', 'go', [], true ],
+			'another coupon has it'               => [ 'autumn-offer', '', [ 7 => [ 'url' => 'autumn-offer' ] ], false ],
+			'it would capture another'            => [ 'autumn', '', [ 7 => [ 'url' => 'autumn-offer' ] ], false ],
+			'its own link'                        => [ 'autumn-offer', '', [ 5 => [ 'url' => 'autumn-offer' ] ], true ],
 		];
 	}
 }

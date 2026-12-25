@@ -172,16 +172,27 @@ final readonly class AgentLoop {
 	}
 
 	/**
-	 * Only reversible tools have a preview: prices through update_product among the gated
-	 * ones. Refunds, order status, coupons and notes keep showing their arguments.
+	 * A tool has a preview where it publishes one: prices through update_product and its
+	 * batch among the gated ones. Refunds, order status, coupons and notes keep showing
+	 * their arguments.
 	 *
 	 * @return list<ApprovalPreview>
 	 */
 	private function previews( PendingConfirmation $pending, AuthenticatedAgent $agent ): array {
-		$previews = [];
+		$previews    = [];
+		$waiting     = array_map( static fn ( ToolCall $call ): string => $call->name, array_filter( $pending->calls, [ $pending, 'needs_approval' ] ) );
+		$previewable = [];
+
+		foreach ( $this->dispatcher->visible_for( $agent ) as $tool ) {
+			if ( in_array( $tool->name(), $waiting, true ) ) {
+				// An empty property list is published as an object.
+				$properties                   = $this->dispatcher->published_schema( $tool )['properties'] ?? [];
+				$previewable[ $tool->name() ] = is_array( $properties ) && isset( $properties['preview'] );
+			}
+		}
 
 		foreach ( $pending->calls as $call ) {
-			if ( ! $pending->needs_approval( $call ) || null === $this->dispatcher->reversible_for( $agent, $call->name ) ) {
+			if ( ! $pending->needs_approval( $call ) || true !== ( $previewable[ $call->name ] ?? false ) ) {
 				continue;
 			}
 
@@ -196,10 +207,42 @@ final readonly class AgentLoop {
 
 			$previews[] = $outcome->is_error()
 				? new ApprovalPreview( $call->id, [], $outcome->message )
-				: new ApprovalPreview( $call->id, self::changes( $outcome->data['changes'] ?? [] ) );
+				: new ApprovalPreview( $call->id, isset( $outcome->data['results'] ) ? self::batch_changes( $outcome->data['results'] ) : self::changes( $outcome->data['changes'] ?? [] ) );
 		}
 
 		return $previews;
+	}
+
+	/**
+	 * Each item's changes, named by its place in the list, so the person can tell which
+	 * product a price belongs to; an item the preview refused says so in place.
+	 *
+	 * @return list<array{field: string, before: mixed, after: mixed}>
+	 */
+	private static function batch_changes( mixed $results ): array {
+		$changes = [];
+
+		foreach ( array_filter( is_array( $results ) ? $results : [], 'is_array' ) as $result ) {
+			$position = (int) ( $result['index'] ?? 0 ) + 1;
+
+			if ( isset( $result['error'] ) ) {
+				$changes[] = [
+					'field'  => sprintf( '%d.', $position ),
+					'before' => null,
+					'after'  => (string) $result['error'],
+				];
+				continue;
+			}
+
+			foreach ( self::changes( $result['changes'] ?? [] ) as $change ) {
+				$changes[] = [
+					...$change,
+					'field' => sprintf( '%d. %s', $position, $change['field'] ),
+				];
+			}
+		}
+
+		return $changes;
 	}
 
 	/** @return list<array{field: string, before: mixed, after: mixed}> */

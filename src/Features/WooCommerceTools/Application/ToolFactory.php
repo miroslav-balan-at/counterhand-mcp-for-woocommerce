@@ -12,6 +12,7 @@ use Counterhand\Features\WooCommerceTools\Domain\OperationDescriptor;
 use Counterhand\Features\WooCommerceTools\Domain\ResourceDescriptor;
 use Counterhand\Features\WooCommerceTools\Domain\TranslatableMetaRules;
 use Counterhand\Features\WooCommerceTools\Infrastructure\RestGatewayInterface;
+use Counterhand\Features\WooCommerceTools\Infrastructure\BatchWrites;
 use Counterhand\Features\WooCommerceTools\Infrastructure\RouteCatalog;
 use Counterhand\Features\WooCommerceTools\Infrastructure\RoutePermissionProbe;
 use Counterhand\Features\WooCommerceTools\Infrastructure\SchemaProvider;
@@ -38,6 +39,7 @@ final readonly class ToolFactory {
 		private RoutePermissionProbe $probe,
 		private SchemaProvider $schemas,
 		private MetaKeyPolicy $meta_policy,
+		private BatchWrites $batch_writes = new BatchWrites(),
 	) {}
 
 	/** @return list<ToolInterface> */
@@ -46,7 +48,12 @@ final readonly class ToolFactory {
 
 		foreach ( $descriptors->resources() as $resource ) {
 			foreach ( $resource->operations as $operation ) {
-				$tools[] = $this->tool( $resource, $operation );
+				$tool    = $this->tool( $resource, $operation );
+				$tools[] = $tool;
+
+				if ( null !== $operation->batch ) {
+					$tools[] = new BatchTool( $operation->batch, $tool, $resource->plural, $this->batch_writes );
+				}
 			}
 
 			$tools = [ ...$tools, ...$this->meta_tools( $resource ) ];

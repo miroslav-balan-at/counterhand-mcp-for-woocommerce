@@ -401,7 +401,7 @@ final class McpServerTest extends TestCase {
 	}
 
 	public function test_a_tool_with_a_view_names_it_in_both_spellings_and_others_name_nothing(): void {
-		$views = new class() implements AppViewSourceInterface {
+		$views  = new class() implements AppViewSourceInterface {
 
 			public function uri_for_tool( string $tool_name ): ?string {
 				return 'viewed' === $tool_name ? 'ui://counterhand/test' : null;
@@ -411,16 +411,20 @@ final class McpServerTest extends TestCase {
 				return 'ui://counterhand/test' === $uri ? new AppViewContents( $uri, '<!doctype html>' ) : null;
 			}
 		};
-		$server = new McpServer( new ToolDispatcher( $this->registry_with( new StubTool( 'viewed', ApiScope::ProductsRead, ToolGroup::Products ), new StubTool( 'plain', ApiScope::ProductsRead, ToolGroup::Products ) ) ), views: $views, resources: new class() implements ResourceSourceInterface {
+		$server = new McpServer(
+			new ToolDispatcher( $this->registry_with( new StubTool( 'viewed', ApiScope::ProductsRead, ToolGroup::Products ), new StubTool( 'plain', ApiScope::ProductsRead, ToolGroup::Products ) ) ),
+			views: $views,
+			resources: new class() implements ResourceSourceInterface {
 
-			public function resources_for( AuthenticatedAgent $agent ): array {
-				return [];
-			}
+				public function resources_for( AuthenticatedAgent $agent ): array {
+					return [];
+				}
 
-			public function read( string $uri, AuthenticatedAgent $agent ): ?string {
-				return null;
+				public function read( string $uri, AuthenticatedAgent $agent ): ?string {
+					return null;
+				}
 			}
-		} );
+		);
 		$agent  = AgentFactory::with_scopes( [ 'products:read' ] );
 
 		$tools = array_column( $server->handle( $this->request( 'tools/list' ), $agent )->payload['result']['tools'], null, 'name' );

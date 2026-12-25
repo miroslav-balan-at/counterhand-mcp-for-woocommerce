@@ -48,7 +48,7 @@ final readonly class KnownPluginCopy implements IntegrationCopyInterface {
 
 	public function read_description(): string {
 		return match ( $this->slug ) {
-			'yoast-seo' => __( 'See titles, permalinks, status and SEO fields of any post, page, product or category the approving user can edit, including drafts, the SEO settings of archives and special pages, and the SEO fields of author archives with the author\'s display name.', 'counterhand-mcp-for-woocommerce' ),
+			'yoast-seo' => __( 'See titles, permalinks, status and SEO fields of any post, page, product or category the approving user can edit, including drafts, the SEO settings of archives and special pages, and the SEO fields of author archives with the author\'s display name. On recent versions also which Yoast features are on, who the site says it represents, and the pronouns and social profiles of any user the approving user can edit.', 'counterhand-mcp-for-woocommerce' ),
 			'rank-math' => __( 'See SEO data, redirections and 404 logs, and the same details of any post, page or product the approving user can edit, including drafts.', 'counterhand-mcp-for-woocommerce' ),
 			'wpforms'   => __( 'See your forms. With WPForms Pro, also see submissions, including names, email addresses and everything people wrote.', 'counterhand-mcp-for-woocommerce' ),
 			'backwpup'  => __( 'Nothing on its own: BackWPup marks none of its abilities as read-only, so even listing backups needs changing allowed.', 'counterhand-mcp-for-woocommerce' ),

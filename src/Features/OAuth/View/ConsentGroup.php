@@ -60,9 +60,10 @@ final readonly class ConsentGroup {
 			$scopes[] = new ConsentScope(
 				scope: $scope,
 				availability: $availability,
-				// Advanced groups never start ticked: granting one should take
-				// a deliberate click, not the absence of an untick.
-				pre_checked: ConsentAvailability::Grantable === $availability && ! $group->section()->is_advanced(),
+				// Advanced groups and writes never start ticked: granting one should take a
+				// deliberate click, not the absence of an untick. A client asks for every write
+				// the store switched on, because it takes its scopes from the 401 challenge.
+				pre_checked: ConsentAvailability::Grantable === $availability && ! $group->section()->is_advanced() && ! $scope->is_write(),
 			);
 		}
 

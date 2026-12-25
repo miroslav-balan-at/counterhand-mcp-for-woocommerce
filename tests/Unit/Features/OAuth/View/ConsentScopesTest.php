@@ -123,12 +123,12 @@ final class ConsentScopesTest extends TestCase {
 		$this->assertTrue( $this->consent( [ ApiScope::ProductsRead ] )->has_grantable() );
 	}
 
-	public function test_advanced_groups_are_never_pre_ticked(): void {
+	public function test_advanced_groups_and_writes_are_never_pre_ticked(): void {
 		foreach ( $this->consent( ApiScope::cases() )->sections as $section ) {
 			foreach ( $section->groups as $group ) {
 				foreach ( $group->scopes as $row ) {
 					$this->assertSame(
-						! $section->section->is_advanced(),
+						! $section->section->is_advanced() && ! $row->scope->is_write(),
 						$row->pre_checked,
 						$row->scope->value . ' is pre-ticked against its section.'
 					);

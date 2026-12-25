@@ -2,6 +2,11 @@
 
 The two most recent releases are also in `readme.txt`; everything older lives here.
 
+## Unreleased
+
+* Fixed: connecting Claude showed every write as "Not requested", even with the area's Can change switched on (#38). The 401 challenge named only the default read scopes, and MCP clients must ask for exactly what the challenge names, so no reconnect could fix it. The challenge now names what the store offers, as discovery does. An app connected before must connect again to be offered the writes.
+* Changed: on the consent screen a write is never ticked in advance, only the reads. Now that every write the store switched on is offered, ticking them all would let one click grant every change.
+
 ## 2.1.4
 
 * Changed: tested with WordPress 7.2, and the readme says so. WordPress.org leaves a plugin whose "Tested up to" is older than the current release out of its search.

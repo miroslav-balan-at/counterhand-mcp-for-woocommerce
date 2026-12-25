@@ -4,10 +4,9 @@ declare( strict_types=1 );
 
 namespace Counterhand\Features\McpServer;
 
+use Counterhand\Features\Settings\PublishedScopes;
 use Counterhand\Features\Tokens\Authentication\AuthenticatedAgent;
 use Counterhand\Features\Tokens\Authentication\TokenAuthenticator;
-use Counterhand\Features\Tokens\Domain\ApiScope;
-use Counterhand\Features\Tokens\Domain\ScopeInterface;
 use Counterhand\Shared\CanonicalUri;
 use Counterhand\Shared\Exception\AuthenticationFailedException;
 use Counterhand\Shared\Exception\RateLimitExceededException;
@@ -42,6 +41,7 @@ final readonly class McpEndpoint {
 	public function __construct(
 		private TokenAuthenticator $authenticator,
 		private McpServer $server,
+		private PublishedScopes $published,
 	) {
 		$this->gate    = new StatelessGate();
 		$this->origins = new OriginPolicy();
@@ -74,15 +74,19 @@ final readonly class McpEndpoint {
 			// request that sent no credentials gets no error code.
 			$sent_credentials = null !== $http->header( 'Authorization' ) || null !== $http->header( 'X-Counterhand-Token' );
 
+			// Clients must ask for exactly these (MCP scope selection), so a narrower list
+			// greys out every write switched on in Access as "not requested" (issue #38).
+			$scopes = $this->published->publicly_listed();
+
 			return new McpReply(
 				401,
 				[ 'error' => $exception->getMessage() ],
 				[
 					'WWW-Authenticate' => sprintf(
-						'Bearer realm="Counterhand MCP", %sresource_metadata="%s", scope="%s"',
+						'Bearer realm="Counterhand MCP", %sresource_metadata="%s"%s',
 						$sent_credentials ? 'error="invalid_token", ' : '',
 						self::resource_metadata_url( $http ),
-						implode( ' ', array_map( static fn ( ScopeInterface $scope ): string => $scope->key(), ApiScope::conservative_default() ) )
+						[] === $scopes ? '' : sprintf( ', scope="%s"', implode( ' ', $scopes ) )
 					),
 				]
 			);

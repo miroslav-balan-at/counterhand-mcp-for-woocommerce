@@ -61,8 +61,8 @@ msgid "Your backup jobs and recent backups, and starting or cancelling a backup.
 msgstr "Deine Backup-Aufträge und letzten Backups, dazu ein Backup starten oder abbrechen. BackWPup kennzeichnet nichts davon als nur lesend, daher braucht jedes davon die Erlaubnis zum Ändern und fragt vorher nach. Backup-Protokolle werden nicht angeboten: Sie nennen den Datenbankserver, Ordnerpfade und den Speicherort der Backups."
 
 #: src/Features/Abilities/KnownPluginCopy.php:51
-msgid "See titles, permalinks, status and SEO fields of any post, page, product or category the approving user can edit, including drafts, the SEO settings of archives and special pages, and the SEO fields of author archives with the author's display name."
-msgstr "Titel, Permalinks, Status und SEO-Felder aller Beiträge, Seiten, Produkte und Kategorien sehen, die der genehmigende Benutzer bearbeiten darf, auch Entwürfe, die SEO-Einstellungen von Archiven und Sonderseiten und die SEO-Felder von Autorenarchiven mit dem Anzeigenamen der Person."
+msgid "See titles, permalinks, status and SEO fields of any post, page, product or category the approving user can edit, including drafts, the SEO settings of archives and special pages, and the SEO fields of author archives with the author's display name. On recent versions also which Yoast features are on, who the site says it represents, and the pronouns and social profiles of any user the approving user can edit."
+msgstr "Titel, Permalinks, Status und SEO-Felder aller Beiträge, Seiten, Produkte und Kategorien sehen, die der genehmigende Benutzer bearbeiten darf, auch Entwürfe, die SEO-Einstellungen von Archiven und Sonderseiten und die SEO-Felder von Autorenarchiven mit dem Anzeigenamen der Person. In neueren Versionen auch, welche Yoast-Funktionen eingeschaltet sind, wen die Website nach eigener Angabe vertritt, und die Pronomen und Social-Media-Profile aller Benutzer, die der genehmigende Benutzer bearbeiten darf."
 
 #: src/Features/Abilities/KnownPluginCopy.php:52
 msgid "See SEO data, redirections and 404 logs, and the same details of any post, page or product the approving user can edit, including drafts."

@@ -11,7 +11,8 @@ import { adminStatePath, patchOption, patchSettings, wp } from '../support/store
  */
 const EXPECTED = {
 	'yoast-seo': [
-		'get_archive_and_special_page_seo_settings', 'get_author_seo_data', 'get_post_seo_data', 'get_readability_scores', 'get_seo_scores', 'get_term_seo_data',
+		'get_archive_and_special_page_seo_settings', 'get_author_schema', 'get_author_seo_data', 'get_feature_statuses', 'get_post_seo_data', 'get_readability_scores',
+		'get_seo_data_optimization_status', 'get_seo_scores', 'get_site_representation', 'get_term_seo_data',
 		'set_llms_txt_status', 'set_open_graph_status', 'set_schema_aggregation_endpoint_status', 'set_schema_framework_status',
 		'set_x_card_status', 'set_xml_sitemap_status', 'update_archive_and_special_page_seo_settings', 'update_author_schema', 'update_author_seo_data',
 		'update_post_seo_data', 'update_site_representation', 'update_term_seo_data',

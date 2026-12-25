@@ -6,6 +6,7 @@ The two most recent releases are also in `readme.txt`; everything older lives he
 
 * Fixed: connecting Claude showed every write as "Not requested", even with the area's Can change switched on (#38). The 401 challenge named only the default read scopes, and MCP clients must ask for exactly what the challenge names, so no reconnect could fix it. The challenge now names what the store offers, as discovery does. An app connected before must connect again to be offered the writes.
 * Changed: on the consent screen a write is never ticked in advance, only the reads. Now that every write the store switched on is offered, ticking them all would let one click grant every change.
+* Changed: Yoast SEO 29.1 adds four read-only abilities: which Yoast features are on, whether its SEO data optimization has finished, the site representation (organization or person, name, logo and social profiles) and a user's author schema (pronouns and social profiles). The last two read what the writes added in 28.8 set, and the author schema answers only for a user the person can edit. The read wording on the consent screen names them. Connections approved before keep what they were approved with until they connect again.
 
 ## 2.1.4
 

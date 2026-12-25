@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { listToolNames, mcpCall } from '../support/mcp';
 import { anonymousContext, authorizationUrl, connect, discover, exchangeCode, pkcePair, REDIRECT_URI, runConsent, uniqueClientId } from '../support/oauth';
-import { shopManagerStatePath } from '../support/store';
+import { patchSettings, shopManagerStatePath } from '../support/store';
 
 const state = () => randomBytes( 16 ).toString( 'base64url' );
 
@@ -16,6 +16,30 @@ test.describe( 'OAuth consent', () => {
 		expect( response.status() ).toBe( 401 );
 		expect( response.headers()[ 'www-authenticate' ] ).toContain( 'resource_metadata=' );
 		await client.dispose();
+	} );
+
+	test( 'a client that asks for what the challenge names is offered the writes the store switched on', async ( { page, baseURL } ) => {
+		const restore = patchSettings( { products_write: true } );
+		const client = await anonymousContext( baseURL as string );
+		try {
+			const discovery = await discover( client );
+			const challenge = ( await mcpCall( client, discovery.resource, null, 'tools/list' ) ).headers()[ 'www-authenticate' ];
+			const scopes = ( /scope="([^"]*)"/.exec( challenge )?.[ 1 ] ?? '' ).split( ' ' );
+			const metadataUrl = /resource_metadata="([^"]+)"/.exec( challenge )?.[ 1 ] as string;
+
+			expect( scopes ).toEqual( ( await ( await client.get( metadataUrl ) ).json() ).scopes_supported );
+			expect( scopes ).toContain( 'products:write' );
+			expect( scopes, 'a group switched off is not challenged for' ).not.toContain( 'coupons:read' );
+
+			await page.goto( authorizationUrl( discovery, { scopes, verifierChallenge: pkcePair().challenge, state: state() } ) );
+			await expect( page.locator( 'input[value="products:write"]' ) ).toBeEnabled();
+			await expect( page.locator( 'input[value="products:write"]' ), 'offered, but the person ticks it' ).not.toBeChecked();
+			await expect( page.locator( 'input[value="products:read"]' ) ).toBeChecked();
+			await expect( page.getByText( 'Not requested' ) ).toHaveCount( 0 );
+		} finally {
+			await client.dispose();
+			restore();
+		}
 	} );
 
 	test( 'the admin narrows the grant, and the token reaches exactly what was approved', async ( { page, baseURL } ) => {

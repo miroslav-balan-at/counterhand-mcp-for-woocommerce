@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Counterhand\Features\McpServer;
 
 use Counterhand\Features\Settings\PluginSettings;
+use Counterhand\Features\Settings\PublishedScopes;
 use Counterhand\Features\Tokens\Authentication\TokenAuthenticator;
 use Counterhand\Shared\CanonicalUri;
 use Counterhand\Shared\FeatureInterface;
@@ -28,7 +29,7 @@ final readonly class McpServerFeature implements FeatureInterface {
 		TokenAuthenticator $authenticator,
 		McpServer $server,
 	) {
-		$this->endpoint = new McpEndpoint( $authenticator, $server );
+		$this->endpoint = new McpEndpoint( $authenticator, $server, new PublishedScopes( $settings ) );
 	}
 
 	public function register(): void {

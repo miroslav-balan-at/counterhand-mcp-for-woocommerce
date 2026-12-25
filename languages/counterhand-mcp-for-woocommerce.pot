@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T22:26:24+00:00\n"
+"POT-Creation-Date: 2026-12-25T22:00:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: counterhand-mcp-for-woocommerce\n"
@@ -61,7 +61,7 @@ msgid "Your backup jobs and recent backups, and starting or cancelling a backup.
 msgstr ""
 
 #: src/Features/Abilities/KnownPluginCopy.php:51
-msgid "See titles, permalinks, status and SEO fields of any post, page, product or category the approving user can edit, including drafts, the SEO settings of archives and special pages, and the SEO fields of author archives with the author's display name."
+msgid "See titles, permalinks, status and SEO fields of any post, page, product or category the approving user can edit, including drafts, the SEO settings of archives and special pages, and the SEO fields of author archives with the author's display name. On recent versions also which Yoast features are on, who the site says it represents, and the pronouns and social profiles of any user the approving user can edit."
 msgstr ""
 
 #: src/Features/Abilities/KnownPluginCopy.php:52
@@ -1727,7 +1727,7 @@ msgstr ""
 msgid "Turn on"
 msgstr ""
 
-#: src/Features/Settings/ReviewInvitation.php:42
+#: src/Features/Settings/ReviewInvitation.php:44
 msgid "You are not allowed to manage this store."
 msgstr ""
 

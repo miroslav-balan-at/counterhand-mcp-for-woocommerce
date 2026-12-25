@@ -2,6 +2,10 @@
 
 The two most recent releases are also in `readme.txt`; everything older lives here.
 
+## Unreleased
+
+* Changed: Yoast SEO 29.1 adds four read-only abilities: which Yoast features are on, whether its SEO data optimization has finished, the site representation (organization or person, name, logo and social profiles) and a user's author schema (pronouns and social profiles). The last two read what the writes added in 28.8 set, and the author schema answers only for a user the person can edit. The read wording on the consent screen names them. Connections approved before keep what they were approved with until they connect again.
+
 ## 2.1.4
 
 * Changed: tested with WordPress 7.2, and the readme says so. WordPress.org leaves a plugin whose "Tested up to" is older than the current release out of its search.

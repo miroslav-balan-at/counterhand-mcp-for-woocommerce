@@ -31,6 +31,7 @@ final readonly class OperationDescriptor {
 	 * @param bool                 $undoable             False where an undo cannot be right: the route reads and writes a different shape, or later work hangs off the record.
 	 * @param list<string>         $confirm_when_sent    Arguments that make one call need confirmation, on a tool most calls to which do not.
 	 * @param array<string, array<string, mixed>> $declared_arguments Argument name => JSON Schema, only for a route that publishes none. The one permitted copy of a schema: there is nothing live to derive from.
+	 * @param BatchDescriptor|null $batch                A second tool applying this one to several records per call.
 	 */
 	public function __construct(
 		public ToolName $name,
@@ -47,6 +48,7 @@ final readonly class OperationDescriptor {
 		public array $declared_arguments = [],
 		public bool $undoable = true,
 		public array $confirm_when_sent = [],
+		public ?BatchDescriptor $batch = null,
 	) {}
 
 	/**

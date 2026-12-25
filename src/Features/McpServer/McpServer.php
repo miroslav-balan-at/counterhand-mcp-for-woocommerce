@@ -37,6 +37,8 @@ final readonly class McpServer {
 
 	private const APPROVAL_SUMMARY_LENGTH = 1000;
 
+	private const APPROVAL_ITEM_LENGTH = 200;
+
 	private const APP_VIEW_MIME_TYPE = 'text/html;profile=mcp-app';
 
 	public function __construct(
@@ -423,23 +425,44 @@ final readonly class McpServer {
 	 * the model chose to send ahead of it, and a cut is said rather than silent.
 	 *
 	 * @param array<string, mixed> $arguments
+	 * @param list<string>         $leading   Names shown before everything else, whatever their length.
 	 */
-	private static function approval_summary( array $arguments ): string {
+	private static function approval_summary( array $arguments, int $limit = self::APPROVAL_SUMMARY_LENGTH, array $leading = [] ): string {
 		$length = static fn ( mixed $value ): int => strlen( (string) wp_json_encode( $value, JSON_UNESCAPED_UNICODE ) );
 
 		uksort( $arguments, static fn ( string|int $first, string|int $second ): int => $length( $arguments[ $first ] ) <=> $length( $arguments[ $second ] ) );
 
+		$arguments = [ ...array_intersect_key( $arguments, array_flip( $leading ) ), ...$arguments ];
+
 		$summary = (string) wp_json_encode( $arguments, JSON_UNESCAPED_UNICODE );
-		if ( mb_strlen( $summary ) <= self::APPROVAL_SUMMARY_LENGTH ) {
+		if ( mb_strlen( $summary ) <= $limit ) {
 			return $summary;
 		}
 
 		return sprintf(
 			/* translators: 1: the start of the change, 2: how many characters were left out. */
 			__( '%1$s… (%2$d more characters)', 'counterhand-mcp-for-woocommerce' ),
-			mb_substr( $summary, 0, self::APPROVAL_SUMMARY_LENGTH ),
-			mb_strlen( $summary ) - self::APPROVAL_SUMMARY_LENGTH
+			mb_substr( $summary, 0, $limit ),
+			mb_strlen( $summary ) - $limit
 		);
+	}
+
+	/**
+	 * One line per item, each cut on its own, so a long text in one item cannot push
+	 * the price of a later one out of the person's view.
+	 *
+	 * @param array<string, mixed> $arguments
+	 */
+	private static function batch_summary( BatchToolInterface $batch, array $arguments ): string {
+		$item_tool = $batch->item_tool();
+		$leading   = [ 'id', ...( $item_tool instanceof ConditionalConfirmationInterface ? $item_tool->fields_needing_confirmation() : [] ) ];
+		$lines     = [];
+
+		foreach ( BatchItems::of( $arguments ) ?? [] as $index => $item ) {
+			$lines[] = sprintf( '%d. %s', $index + 1, self::approval_summary( $item, self::APPROVAL_ITEM_LENGTH, $leading ) );
+		}
+
+		return "\n" . implode( "\n", $lines );
 	}
 
 	/** Form mode is what an empty elicitation capability means, per the spec. */
@@ -462,7 +485,7 @@ final readonly class McpServer {
 						'params' => [
 							'mode'            => 'form',
 							/* translators: 1: tool name, 2: the arguments as JSON */
-							'message'         => sprintf( __( 'Allow this change to the store? %1$s: %2$s', 'counterhand-mcp-for-woocommerce' ), $tool->name(), self::approval_summary( $arguments ) ),
+							'message'         => sprintf( __( 'Allow this change to the store? %1$s: %2$s', 'counterhand-mcp-for-woocommerce' ), $tool->name(), $tool instanceof BatchToolInterface ? self::batch_summary( $tool, $arguments ) : self::approval_summary( $arguments ) ),
 							'requestedSchema' => [
 								'type'       => 'object',
 								'properties' => [

@@ -76,6 +76,7 @@ final readonly class StaticDescriptorCatalog implements DescriptorProvider {
 			new StoreConfigDescriptors(),
 			new ContentDescriptors(),
 			new SystemDescriptors(),
+			new WebhookDescriptors(),
 			new ContactForm7Descriptors(),
 			new AcfDescriptors(),
 			new GermanizedDescriptors(),

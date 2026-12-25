@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Counterhand\Features\WooCommerceTools\Descriptors;
 
 use Counterhand\Features\WooCommerceTools\Domain\DescriptorProvider;
+use Counterhand\Features\WooCommerceTools\Domain\BatchDescriptor;
 use Counterhand\Features\WooCommerceTools\Domain\FieldProfile;
 use Counterhand\Features\WooCommerceTools\Domain\LegalDetailsPolicy;
 use Counterhand\Features\WooCommerceTools\Domain\MetaOwner;
@@ -178,7 +179,8 @@ final readonly class ProductDescriptors implements DescriptorProvider {
 				forced_params: GermanizedDescriptors::KEEP_AGE_CHECK,
 				// Sale dates, tax and Germanized's deposit, photovoltaic and differential taxation all change what customers pay.
 				confirm_when_sent: [ 'regular_price', 'sale_price', 'date_on_sale_from', 'date_on_sale_to', 'tax_status', 'tax_class', 'food', 'photovoltaic_system', 'differential_taxation' ],
-				policy: new LegalDetailsPolicy()
+				policy: new LegalDetailsPolicy(),
+				batch: new BatchDescriptor( ToolName::from( 'batch_update_products' ), post_parameters: [ 'id' ] )
 			),
 			new OperationDescriptor(
 				ToolName::from( 'delete_product' ),

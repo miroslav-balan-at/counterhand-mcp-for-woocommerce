@@ -52,6 +52,8 @@ enum ApiScope: string implements ScopeInterface {
 	case ContentWrite    = 'content:write';
 	case SystemRead      = 'system:read';
 	case SystemWrite     = 'system:write';
+	case WebhooksRead    = 'webhooks:read';
+	case WebhooksWrite   = 'webhooks:write';
 	case ChangesRead     = 'changes:read';
 	case ChangesWrite    = 'changes:write';
 
@@ -169,6 +171,8 @@ enum ApiScope: string implements ScopeInterface {
 			self::ContentWrite->value    => __( 'Create, edit and trash blog posts and pages. New ones start as drafts.', 'counterhand-mcp-for-woocommerce' ),
 			self::SystemRead->value      => __( 'See the environment report: versions, server settings and active plugins.', 'counterhand-mcp-for-woocommerce' ),
 			self::SystemWrite->value     => __( 'Run WooCommerce\'s maintenance tools. The ones that cannot be undone are refused outright; the rest need explicit confirmation.', 'counterhand-mcp-for-woocommerce' ),
+			self::WebhooksRead->value    => __( 'See the store\'s webhooks: their names, events, status and the site each one sends to. Signing secrets and full addresses are never returned.', 'counterhand-mcp-for-woocommerce' ),
+			self::WebhooksWrite->value   => __( 'Rename, pause and delete webhooks. Deleting one stops another service receiving the store\'s events and needs explicit confirmation; creating one, resuming one or changing where it sends stays in WooCommerce.', 'counterhand-mcp-for-woocommerce' ),
 		];
 	}
 

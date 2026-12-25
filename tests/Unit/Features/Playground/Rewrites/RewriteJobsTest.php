@@ -215,8 +215,8 @@ final class RewriteJobsTest extends TestCase {
 
 	public function test_a_run_stores_the_cleaned_proposal_the_text_it_read_and_the_usage(): void {
 		Functions\when( 'current_user_can' )->justReturn( true );
-		$this->queue->items[1] = self::item( 1, RewriteStatus::Queued );
-		$this->tools->state    = [
+		$this->queue->items[1]  = self::item( 1, RewriteStatus::Queued );
+		$this->tools->state     = [
 			'name'        => 'Soap',
 			'description' => 'Old <b>text</b>',
 		];

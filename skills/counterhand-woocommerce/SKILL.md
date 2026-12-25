@@ -31,6 +31,8 @@ Work through these for every write:
 3. **Write,** changing only the fields the task names. New products default to draft, which reach nobody and need no agreement. Publishing is a separate decision for the person.
 4. **Check the result and report it.** `change_id` means this connection can undo the change. `undo_unavailable` means it cannot, and the person should know that before anything else builds on it.
 
+For the same change to many products, variations or order statuses, the `batch_update_*` tools take up to 25 items in one call. The steps above hold for the whole list: preview it, get one agreement for every item shown, then report each item's `saved` and `change_id`. Nothing is saved if any item is invalid, but an item the store refuses does not stop the others, so name those to the person.
+
 A refused call comes back as an error result written for you to act on. Read it, then fix the call or take it to the person. Rewording a call to get past a rule leaves the rule in place: protected custom fields, account keys and bank details stay out of reach by design.
 
 ## Undoing
@@ -41,7 +43,7 @@ A refused call comes back as an error result written for you to act on. Read it,
 - "Only partly undone" names the fields that did not go back. Tell the person and read the record before doing anything else with it.
 - It restores the record, not what followed. Emails stay sent, orders keep their prices, and a price customers saw may still count as the store's lowest in the last 30 days. Say so when a price was live.
 
-Orders, refunds, customers, reviews, payment gateways, settings, custom field tools and other plugins' tools keep no history, and a deletion is final. Treat those writes as permanent.
+Orders, refunds, customers, reviews, payment gateways, settings, webhooks, custom field tools and other plugins' tools keep no history, and a deletion is final. Treat those writes as permanent.
 
 ## Money and legal text
 

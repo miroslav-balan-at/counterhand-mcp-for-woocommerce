@@ -48,6 +48,9 @@ $counterhand_fixture_routes = [
 	// Resources with no id-free collection route.
 	'system-status-get'          => [ '/wc/v3/system_status', 'GET' ],
 	'settings-group-get'         => [ '/wc/v3/settings/{group_id}', 'GET' ],
+	// Its update route leaves delivery_url undeclared, so a profile naming it would fail here.
+	'webhooks-collection-get'    => [ '/wc/v3/webhooks', 'GET' ],
+	'webhooks-item-put'          => [ '/wc/v3/webhooks/{id}', 'PUT' ],
 ];
 
 /**

@@ -36,6 +36,7 @@ enum ToolGroup: string implements ScopeGroupInterface {
 	case Settings   = 'settings';
 	case Content    = 'content';
 	case System     = 'system';
+	case Webhooks   = 'webhooks';
 	case Changes    = 'changes';
 
 	/*
@@ -71,6 +72,7 @@ enum ToolGroup: string implements ScopeGroupInterface {
 			self::Settings   => __( 'Store settings', 'counterhand-mcp-for-woocommerce' ),
 			self::Content    => __( 'Posts & pages', 'counterhand-mcp-for-woocommerce' ),
 			self::System     => __( 'System & maintenance', 'counterhand-mcp-for-woocommerce' ),
+			self::Webhooks   => __( 'Webhooks', 'counterhand-mcp-for-woocommerce' ),
 			self::Changes    => __( 'Undo history', 'counterhand-mcp-for-woocommerce' ),
 		};
 	}
@@ -94,6 +96,7 @@ enum ToolGroup: string implements ScopeGroupInterface {
 			self::Settings   => __( 'Store configuration values, including currency, tax behaviour and checkout options.', 'counterhand-mcp-for-woocommerce' ),
 			self::Content    => __( 'WordPress blog posts and pages. Products and orders are not affected.', 'counterhand-mcp-for-woocommerce' ),
 			self::System     => __( 'Environment report and WooCommerce\'s maintenance tools. The most dangerous group here.', 'counterhand-mcp-for-woocommerce' ),
+			self::Webhooks   => __( 'Where the store sends its order, product, customer and coupon events. An app can rename, pause or delete a webhook, never create one or change where it sends.', 'counterhand-mcp-for-woocommerce' ),
 			self::Changes    => __( 'A record of the catalog, coupon, content, shipping and tax changes an app makes, and undoing them. Records keep what was changed, for 30 days.', 'counterhand-mcp-for-woocommerce' ),
 		};
 	}
@@ -124,6 +127,7 @@ enum ToolGroup: string implements ScopeGroupInterface {
 			self::Settings   => __( 'store settings', 'counterhand-mcp-for-woocommerce' ),
 			self::Content    => __( 'posts and pages', 'counterhand-mcp-for-woocommerce' ),
 			self::System     => __( 'system tools', 'counterhand-mcp-for-woocommerce' ),
+			self::Webhooks   => __( 'webhooks', 'counterhand-mcp-for-woocommerce' ),
 			self::Changes    => __( 'undo history', 'counterhand-mcp-for-woocommerce' ),
 		};
 	}
@@ -137,10 +141,10 @@ enum ToolGroup: string implements ScopeGroupInterface {
 			self::Reports                                => ToolSection::Insights,
 			self::Content                                => ToolSection::Content,
 			self::Shipping, self::Taxes, self::Data      => ToolSection::Store,
-			// The first three can change how the store charges money, and undoing reaches every
-			// area a connection wrote to, so all stay behind the collapsed heading and are
-			// never pre-ticked on consent.
-			self::Gateways, self::Settings, self::System, self::Changes => ToolSection::Advanced,
+			// The first three can change how the store charges money, a webhook carries customer
+			// data off the store, and undoing reaches every area a connection wrote to, so all
+			// stay behind the collapsed heading and are never pre-ticked on consent.
+			self::Gateways, self::Settings, self::System, self::Webhooks, self::Changes => ToolSection::Advanced,
 		};
 	}
 
@@ -209,7 +213,7 @@ enum ToolGroup: string implements ScopeGroupInterface {
 	 */
 	public function is_always_logged(): bool {
 		return match ( $this ) { // phpcs:ignore PHPCompatibility.Variables.ForbiddenThisUseContexts.OutsideObjectContext -- $this is valid in enum methods (PHP 8.1+), sniff false positive.
-			self::System, self::Settings, self::Gateways, self::Refunds => true,
+			self::System, self::Settings, self::Gateways, self::Refunds, self::Webhooks => true,
 			default => false,
 		};
 	}

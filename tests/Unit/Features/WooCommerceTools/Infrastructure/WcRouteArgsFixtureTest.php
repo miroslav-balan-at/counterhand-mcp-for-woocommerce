@@ -50,6 +50,8 @@ final class WcRouteArgsFixtureTest extends TestCase {
 		'customers-collection-post'  => null,
 		'system-status-get'          => 'get_system_status',
 		'settings-group-get'         => 'get_settings',
+		'webhooks-collection-get'    => 'get_webhooks',
+		'webhooks-item-put'          => 'update_webhook',
 	];
 
 	protected function setUp(): void {

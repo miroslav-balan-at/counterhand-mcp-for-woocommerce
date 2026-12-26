@@ -9,6 +9,7 @@ use Counterhand\Features\Tokens\Domain\ScopeInterface;
 use Counterhand\Features\WooCommerceTools\Domain\MetaKeyPolicy;
 use Counterhand\Features\WooCommerceTools\Domain\MetaOperation;
 use Counterhand\Features\WooCommerceTools\Domain\MetaOwner;
+use Counterhand\Features\WooCommerceTools\Domain\Noun;
 use Counterhand\Features\WooCommerceTools\Domain\ResourceDescriptor;
 use Counterhand\Features\WooCommerceTools\Domain\ToolIntent;
 use Counterhand\Features\WooCommerceTools\Infrastructure\RestGatewayInterface;
@@ -60,18 +61,18 @@ final readonly class MetaTool implements ToolInterface {
 		return match ( $this->operation ) {
 			MetaOperation::Get    => sprintf(
 				'Read the custom fields stored on one %s. These are the extra values plugins and integrations attach to it; anything WooCommerce itself keeps private is not returned.',
-				$this->descriptor->singular
+				Noun::readable( $this->descriptor->singular )
 			),
 			MetaOperation::Set    => sprintf(
-				'Set one custom field on a %s, creating it if it is not there and replacing it if it is. Other custom fields are left alone. %s',
-				$this->descriptor->singular,
+				'Set one custom field on %s, creating it if it is not there and replacing it if it is. Other custom fields are left alone. %s',
+				Noun::with_article( $this->descriptor->singular ),
 				$this->owner->carries_identity()
 					? 'SAFETY: these are stored against a WordPress user account, so confirm the key with the user before writing one you did not read back first.'
 					: 'Keys that WooCommerce keeps for its own bookkeeping cannot be written, because changing one behind the API leaves the record inconsistent.'
 			),
 			MetaOperation::Delete => sprintf(
-				'Remove one custom field from a %s. This cannot be undone, and a field another plugin relies on will simply be gone — read it with %s first.',
-				$this->descriptor->singular,
+				'Remove one custom field from %s. This cannot be undone, and a field another plugin relies on will simply be gone — read it with %s first.',
+				Noun::with_article( $this->descriptor->singular ),
 				MetaOperation::Get->tool_name( $this->descriptor->singular_slug() )
 			),
 		};
@@ -83,7 +84,7 @@ final readonly class MetaTool implements ToolInterface {
 		$properties = [
 			$id => [
 				'type'        => 'integer',
-				'description' => sprintf( 'Numeric id of the %s.', $this->descriptor->singular ),
+				'description' => sprintf( 'Numeric id of the %s.', Noun::readable( $this->descriptor->singular ) ),
 			],
 		];
 

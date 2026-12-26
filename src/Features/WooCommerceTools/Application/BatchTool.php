@@ -9,6 +9,7 @@ use Counterhand\Features\McpServer\ConditionalConfirmationInterface;
 use Counterhand\Features\Tokens\Domain\ScopeGroupInterface;
 use Counterhand\Features\Tokens\Domain\ScopeInterface;
 use Counterhand\Features\WooCommerceTools\Domain\BatchDescriptor;
+use Counterhand\Features\WooCommerceTools\Domain\Noun;
 use Counterhand\Features\WooCommerceTools\Infrastructure\BatchWrites;
 use Counterhand\Shared\Tool\ToolInterface;
 
@@ -55,7 +56,7 @@ final readonly class BatchTool implements ToolInterface, BatchToolInterface, Con
 				'Runs %1$s on up to %2$d %3$s in one call: each entry of items takes exactly the arguments %1$s takes. Every item is checked first, and if any is invalid nothing is saved. Then each is saved on its own, so one the store refuses does not stop the others: the result lists every item with saved true or false, and its change_id where undo history is kept. %4$s',
 				$this->item_tool->name(),
 				self::MAXIMUM_ITEMS,
-				$this->plural,
+				Noun::readable( $this->plural ),
 				$this->confirmation_sentence()
 			)
 		);
@@ -79,7 +80,7 @@ final readonly class BatchTool implements ToolInterface, BatchToolInterface, Con
 			'properties'           => [
 				self::ITEMS => [
 					'type'        => 'array',
-					'description' => sprintf( 'The %1$s to change, each as the arguments of one %2$s call.', $this->plural, $this->item_tool->name() ),
+					'description' => sprintf( 'The %1$s to change, each as the arguments of one %2$s call.', Noun::readable( $this->plural ), $this->item_tool->name() ),
 					'minItems'    => 1,
 					'maxItems'    => self::MAXIMUM_ITEMS,
 					'items'       => $this->item_tool->input_schema(),

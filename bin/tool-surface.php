@@ -224,12 +224,18 @@ foreach ( $by_group as $key => $group_tools ) {
 		'tool_names'  => $group_tools,
 	];
 
-	if ( null === ToolGroup::tryFrom( $key ) ) {
+	$shipped_group = ToolGroup::tryFrom( $key );
+
+	if ( null === $shipped_group ) {
 		$integrations[] = [ ...$row, 'slug' => substr( $key, strlen( 'integration:' ) ), 'source' => 'counterhand' ];
 		continue;
 	}
 
-	$groups[] = $row;
+	$groups[] = [
+		...$row,
+		'readable_by_default' => $shipped_group->enabled_by_default(),
+		'in_chat_by_default'  => $shipped_group->in_chat_by_default(),
+	];
 }
 
 foreach ( bridged() as $slug => $names ) {

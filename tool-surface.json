@@ -131,7 +131,9 @@
                     "access": "write",
                     "description": "Delete a shipping class. WooCommerce moves it to the trash unless force is true, which deletes it permanently and cannot be undone. force is required, because WooCommerce does not trash terms."
                 }
-            ]
+            ],
+            "readable_by_default": false,
+            "in_chat_by_default": false
         },
         {
             "slug": "shipping",
@@ -209,7 +211,9 @@
                     "access": "read",
                     "description": "Fetch one shipping method type by its numeric id."
                 }
-            ]
+            ],
+            "readable_by_default": false,
+            "in_chat_by_default": false
         },
         {
             "slug": "orders",
@@ -282,7 +286,9 @@
                     "access": "write",
                     "description": "Delete a note from an order. WooCommerce does not trash notes, so force is required and the deletion is permanent. Notes WooCommerce wrote itself are part of the order's history — deleting those loses the record of what happened."
                 }
-            ]
+            ],
+            "readable_by_default": true,
+            "in_chat_by_default": true
         },
         {
             "slug": "products",
@@ -350,7 +356,9 @@
                     "access": "write",
                     "description": "Set a product's own prices in the store's other currencies, by currency code. Currencies you leave out keep what they had, and one with no price of its own still follows the exchange rate. A currency not set up on the store and a variable product are refused. A translation sets its original's, which every language shares."
                 }
-            ]
+            ],
+            "readable_by_default": true,
+            "in_chat_by_default": true
         },
         {
             "slug": "content",
@@ -408,7 +416,9 @@
                     "access": "write",
                     "description": "Delete a page. WooCommerce moves it to the trash unless force is true, which deletes it permanently and cannot be undone. SAFETY: trashing the cart or checkout page stops customers buying anything. Confirm which page this is before calling it."
                 }
-            ]
+            ],
+            "readable_by_default": false,
+            "in_chat_by_default": false
         },
         {
             "slug": "reports",
@@ -456,7 +466,9 @@
                     "access": "read",
                     "description": "Store snapshot: name, currency, country, product/order counts by status. Cheap and safe — call this first to orient yourself in the store."
                 }
-            ]
+            ],
+            "readable_by_default": true,
+            "in_chat_by_default": true
         },
         {
             "slug": "coupons",
@@ -504,7 +516,9 @@
                     "access": "write",
                     "description": "Remove one custom field from a coupon. This cannot be undone, and a field another plugin relies on will simply be gone — read it with get_coupon_meta first."
                 }
-            ]
+            ],
+            "readable_by_default": false,
+            "in_chat_by_default": false
         },
         {
             "slug": "taxes",
@@ -552,7 +566,9 @@
                     "access": "write",
                     "description": "Delete a tax class. WooCommerce moves it to the trash unless force is true, which deletes it permanently and cannot be undone. SAFETY: this deletes every rate in the class, and products assigned to it fall back to the standard rate. force is required."
                 }
-            ]
+            ],
+            "readable_by_default": false,
+            "in_chat_by_default": false
         },
         {
             "slug": "data",
@@ -595,7 +611,9 @@
                     "access": "read",
                     "description": "The currency this store actually trades in. Every price and total returned by the other tools is in this currency, so read it once before quoting an amount back to anyone. Takes no arguments."
                 }
-            ]
+            ],
+            "readable_by_default": false,
+            "in_chat_by_default": false
         },
         {
             "slug": "variations",
@@ -633,7 +651,9 @@
                     "access": "write",
                     "description": "Delete a product variation. WooCommerce moves it to the trash unless force is true, which deletes it permanently and cannot be undone. SAFETY: without force the variation goes to the trash and can be restored."
                 }
-            ]
+            ],
+            "readable_by_default": false,
+            "in_chat_by_default": false
         },
         {
             "slug": "reviews",
@@ -666,7 +686,9 @@
                     "access": "write",
                     "description": "Delete a product review. WooCommerce moves it to the trash unless force is true, which deletes it permanently and cannot be undone. SAFETY: without force the review goes to the trash. Prefer status \"hold\" to unpublish something without destroying it."
                 }
-            ]
+            ],
+            "readable_by_default": false,
+            "in_chat_by_default": false
         },
         {
             "slug": "refunds",
@@ -694,7 +716,9 @@
                     "access": "write",
                     "description": "Delete the refund record. This does not reverse the payment — money already returned to the customer stays returned, and the order simply stops showing it as refunded."
                 }
-            ]
+            ],
+            "readable_by_default": false,
+            "in_chat_by_default": false
         },
         {
             "slug": "settings",
@@ -722,7 +746,9 @@
                     "access": "write",
                     "description": "SAFETY: this changes how the store behaves for every customer, immediately. Read the setting first with get_setting to see its current value and, where it is a fixed choice, the values it accepts. Say in plain words what you are about to change it from and to, and only then call this with confirm set to true. Settings named like an API key, secret, password or token are refused — those have to be changed by a person in the WooCommerce admin."
                 }
-            ]
+            ],
+            "readable_by_default": false,
+            "in_chat_by_default": false
         },
         {
             "slug": "system",
@@ -750,7 +776,9 @@
                     "access": "write",
                     "description": "SAFETY: this runs a WooCommerce maintenance routine against the live store, immediately. Read the tool's own description with get_system_status_tool, tell the user in plain words what it will do, and only then call this with confirm set to true. Routines that cannot be undone — resetting user roles, deleting tax rates, dropping order tables, running the database migration — are refused outright whatever you pass."
                 }
-            ]
+            ],
+            "readable_by_default": false,
+            "in_chat_by_default": false
         },
         {
             "slug": "webhooks",
@@ -778,7 +806,9 @@
                     "access": "write",
                     "description": "Delete a webhook. WooCommerce moves it to the trash unless force is true, which deletes it permanently and cannot be undone. Deletes a webhook for good: the service it fed stops receiving the store's events, and it cannot be restored from here. Pausing it with update_webhook is the reversible alternative."
                 }
-            ]
+            ],
+            "readable_by_default": false,
+            "in_chat_by_default": false
         },
         {
             "slug": "customers",
@@ -801,7 +831,9 @@
                     "access": "read",
                     "description": "Read the custom fields stored on one customer. These are the extra values plugins and integrations attach to it; anything WooCommerce itself keeps private is not returned."
                 }
-            ]
+            ],
+            "readable_by_default": false,
+            "in_chat_by_default": true
         },
         {
             "slug": "gateways",
@@ -824,7 +856,9 @@
                     "access": "write",
                     "description": "SAFETY: enabling or disabling a gateway changes how customers can pay, immediately. Disabling the only enabled gateway leaves nobody able to check out — list them with get_payment_gateways first and say which will remain. Call with confirm set to true once the user has agreed. API keys and secrets cannot be written here at all."
                 }
-            ]
+            ],
+            "readable_by_default": false,
+            "in_chat_by_default": false
         },
         {
             "slug": "changes",
@@ -842,7 +876,9 @@
                     "access": "write",
                     "description": "Undo one change this connection made, by change_id: the write's own result gives it, and so does get_recent_changes. An update puts back the fields it changed, including any it changed without being asked, and leaves the rest alone; it is refused if those fields have changed again since. A create deletes what it created, and is refused if that has since been edited, sold or used. A field that does not go back is reported as not undone. This restores the record, not what followed from it: emails already sent stay sent, orders already placed keep their prices, and a price customers saw may still count as the lowest in the last 30 days."
                 }
-            ]
+            ],
+            "readable_by_default": false,
+            "in_chat_by_default": false
         }
     ],
     "totals": {

@@ -7,6 +7,7 @@ namespace Counterhand\Features\Undo;
 use Counterhand\Features\McpServer\ToolDispatcherInterface;
 use Counterhand\Features\McpServer\ToolRegistrarInterface;
 use Counterhand\Features\Undo\Persistence\ChangeSchema;
+use Counterhand\Shared\DailyEvent;
 use Counterhand\Shared\FeatureInterface;
 
 defined( 'ABSPATH' ) || exit;
@@ -29,8 +30,6 @@ final readonly class UndoFeature implements FeatureInterface {
 		add_action( 'admin_init', [ ChangeSchema::class, 'maybe_upgrade' ] );
 		add_action( self::PURGE_HOOK, [ $this->journal, 'purge_expired' ] );
 
-		if ( ! wp_next_scheduled( self::PURGE_HOOK ) ) {
-			wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', self::PURGE_HOOK );
-		}
+		DailyEvent::keep_scheduled( self::PURGE_HOOK );
 	}
 }

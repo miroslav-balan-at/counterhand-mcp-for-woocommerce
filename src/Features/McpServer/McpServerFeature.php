@@ -8,6 +8,7 @@ use Counterhand\Features\Settings\PluginSettings;
 use Counterhand\Features\Settings\PublishedScopes;
 use Counterhand\Features\Tokens\Authentication\TokenAuthenticator;
 use Counterhand\Shared\CanonicalUri;
+use Counterhand\Shared\DailyEvent;
 use Counterhand\Shared\FeatureInterface;
 
 defined( 'ABSPATH' ) || exit;
@@ -45,9 +46,7 @@ final readonly class McpServerFeature implements FeatureInterface {
 		add_filter( ToolDispatcherInterface::SERVES_TOOLS_FILTER, [ $this, 'serves_tools_here' ] );
 		add_action( ConfirmationState::PURGE_HOOK, [ new ConfirmationState(), 'purge_expired' ] );
 
-		if ( ! wp_next_scheduled( ConfirmationState::PURGE_HOOK ) ) {
-			wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', ConfirmationState::PURGE_HOOK );
-		}
+		DailyEvent::keep_scheduled( ConfirmationState::PURGE_HOOK );
 	}
 
 	public function serves_tools_here( mixed $serves ): bool {

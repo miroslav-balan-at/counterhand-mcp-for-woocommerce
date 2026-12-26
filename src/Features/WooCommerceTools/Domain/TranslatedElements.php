@@ -88,7 +88,10 @@ final readonly class TranslatedElements {
 			return $id;
 		}
 
+		// Outside /wp-json/ WPML swaps a term for its translation in the current language (WPML 6.0.1).
+		add_filter( 'wpml_disable_term_adjust_id', '__return_true' );
 		$term = get_term( $id, (string) $this->taxonomy );
+		remove_filter( 'wpml_disable_term_adjust_id', '__return_true' );
 
 		return $term instanceof \WP_Term ? $term->term_taxonomy_id : null;
 	}

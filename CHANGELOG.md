@@ -2,8 +2,10 @@
 
 The two most recent releases are also in `readme.txt`; everything older lives here.
 
-## Unreleased
+## 2.2.0
 
+* Fixed: with debugging on, the first request after activation logged "Translation loading for the woocommerce domain was triggered too early". The daily clean-up events were scheduled while the plugin booted, which makes WooCommerce translate its schedule labels before `init`; they are now scheduled on `init`.
+* Fixed: with WPML 6 and WooCommerce Multilingual 5.9, the category, tag and attribute term translation tools named the wrong term under `translations`, and refused to change a translation as if it were the original. Outside `/wp-json/` WPML swaps a term for its translation in the current language, and Multilingual builds `translations` that way. The ids now come from the links WPML stores, and a translation is recognised by its own id.
 * Fixed: connecting Claude showed every write as "Not requested", even with the area's Can change switched on (#38). The 401 challenge named only the default read scopes, and MCP clients must ask for exactly what the challenge names, so no reconnect could fix it. The challenge now names what the store offers, as discovery does. An app connected before must connect again to be offered the writes.
 * Changed: on the consent screen a write is never ticked in advance, only the reads. Now that every write the store switched on is offered, ticking them all would let one click grant every change.
 * Changed: Yoast SEO 29.1 adds four read-only abilities: which Yoast features are on, whether its SEO data optimization has finished, the site representation (organization or person, name, logo and social profiles) and a user's author schema (pronouns and social profiles). The last two read what the writes added in 28.8 set, and the author schema answers only for a user the person can edit. The read wording on the consent screen names them. Connections approved before keep what they were approved with until they connect again.

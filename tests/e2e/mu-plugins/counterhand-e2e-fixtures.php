@@ -125,6 +125,18 @@ add_filter(
 					return new ProviderTurn( '', [ new ToolCall( 'e2e-call-1', 'list_products', [ 'per_page' => 1 ] ) ], true );
 				}
 
+				if ( 1 === preg_match( '/batch set products ([\d,]+) to (\d+)/', $text, $matches ) ) {
+					$items = array_map(
+						static fn ( string $id ): array => [
+							'id'            => (int) $id,
+							'regular_price' => $matches[2],
+						],
+						explode( ',', $matches[1] )
+					);
+
+					return new ProviderTurn( '', [ new ToolCall( 'e2e-call-4', 'batch_update_products', [ 'items' => $items ] ) ], true );
+				}
+
 				if ( 1 === preg_match( '/set product (\d+) to (\d+)/', $text, $matches ) ) {
 					return new ProviderTurn(
 						'',

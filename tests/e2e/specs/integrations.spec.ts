@@ -855,6 +855,26 @@ test.describe( 'WPML with the real plugins', () => {
 		expect( evaluate( `echo get_post_meta( ${ translated }, '_regular_price', true );` ) ).toBe( '77' );
 	} );
 
+	test( 'and one made in a batch, while the store clears its caches once at the end', async ( { browser, baseURL } ) => {
+		const { call } = await caller( browser, baseURL as string, [ 'products:read', 'products:write' ] );
+
+		const other = Number( evaluate( `
+			$product = new WC_Product_Simple();
+			$product->set_name( 'E2E WPML batch EN' );
+			$product->set_regular_price( '10' );
+			$product->set_status( 'publish' );
+			$id = $product->save();
+			do_action( 'wpml_set_element_language_details', [ 'element_id' => $id, 'element_type' => 'post_product', 'trid' => false, 'language_code' => 'en' ] );
+			echo $id;
+		` ) );
+
+		const saved = ( await call( 'batch_update_products', { items: [ { id: original, regular_price: '79' }, { id: other, regular_price: '80' } ], confirm: true } ) ).structuredContent;
+
+		expect( saved.succeeded ).toBe( 2 );
+		expect( evaluate( `echo get_post_meta( ${ translated }, '_regular_price', true );` ) ).toBe( '79' );
+		expect( evaluate( `echo get_post_meta( ${ other }, '_regular_price', true );` ) ).toBe( '80' );
+	} );
+
 	test( 'so does one made through the REST fallback', async ( { browser, baseURL } ) => {
 		const page = await browser.newPage( { baseURL, storageState: adminStatePath } );
 		const { tokens } = await connect( page, baseURL as string, [ 'products:read', 'products:write' ] );
@@ -951,6 +971,8 @@ test.describe( 'WPML with the real plugins', () => {
 		const created = ( await call( 'create_product_category_translation', { translation_of: source, lang: 'de', name: `E2E WPML Kategorie ${ Date.now() }` } ) ).structuredContent[ 'product category' ];
 		expect( created.lang ).toBe( 'de' );
 		expect( Number( created.translations.en ) ).toBe( source );
+		const listed = ( await call( 'get_product_category_translations', { include: [ source ] } ) ).structuredContent[ 'product categories' ];
+		expect( Number( listed[ 0 ].translations.de ), 'the default language names the translation, not itself' ).toBe( created.id );
 
 		expect( ( await call( 'create_product_category_translation', { translation_of: source, lang: 'de', name: 'E2E WPML second' } ) ).isError ).toBe( true );
 

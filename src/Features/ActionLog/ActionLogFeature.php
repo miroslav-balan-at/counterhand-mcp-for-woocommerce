@@ -10,6 +10,7 @@ use Counterhand\Features\Settings\PluginSettings;
 use Counterhand\Features\Settings\ScreenBodyInterface;
 use Counterhand\Features\Settings\SettingsAccess;
 use Counterhand\Features\Tokens\Domain\ScopeGroups;
+use Counterhand\Shared\DailyEvent;
 use Counterhand\Shared\FeatureInterface;
 
 defined( 'ABSPATH' ) || exit;
@@ -38,9 +39,7 @@ final readonly class ActionLogFeature implements FeatureInterface, ScreenBodyInt
 
 		// Scheduled whatever the setting says, for the same reason: those rows need
 		// their retention applied on a store that leaves the log off.
-		if ( ! wp_next_scheduled( self::PURGE_HOOK ) ) {
-			wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', self::PURGE_HOOK );
-		}
+		DailyEvent::keep_scheduled( self::PURGE_HOOK );
 	}
 
 	/**

@@ -5,7 +5,7 @@ Tags: woocommerce, mcp, woocommerce mcp, ai agent, claude
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.1.4
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -252,6 +252,14 @@ Yes. Each site of a network has its own connections, its own switch and its own 
 
 == Changelog ==
 
+= 2.2.0 =
+* New: batch_update_products, batch_update_product_variations and batch_update_order_statuses change up to 25 records in one call. Each item goes through the same checks, confirmation, preview and undo history as a single change, every item is checked before anything is saved, and one confirmation covers the whole list. In the chat, the approval card shows each item before and after.
+* New: a Webhooks area under Advanced, off by default and always recorded in Activity. An app can list, rename, pause, disable or (after asking) delete a webhook, never create one, resume one or change where it sends. Only the receiving service's domain is shown, never the full address or the secret.
+* Fixed: with WPML 6, the category, tag and attribute term translation tools showed the wrong ids for other languages and refused to change a translation.
+* Fixed: connecting Claude showed every write as "Not requested", even with Can change switched on. Apps connected before must connect again to be offered the writes.
+* Changed: on the consent screen writes are no longer ticked in advance; the person ticks each one.
+* Changed: Yoast SEO 29.1 adds four read-only abilities (feature statuses, the SEO data optimization status, the site representation and a user's author schema), and the consent text names what they reach.
+
 = 2.1.4 =
 * Tested with WordPress 7.2.
 * Fixed: on WordPress 7.2 the old Other plugins address showed "The requested page does not exist." instead of opening Access › Other plugins.
@@ -259,17 +267,12 @@ Yes. Each site of a network has its own connections, its own switch and its own 
 * Changed: Yoast SEO 28.9 and 29.0 add SEO data for categories, archives and author archives, and WPForms 2.0.5 offers form editing unless its own write access was switched off. The consent text for both says what an app can then read and change; every change still asks first.
 * Changed: Overview's invitation to review the plugin also reaches people who use only the chat in wp-admin.
 
-= 2.1.3 =
-* New: update_order corrects an order that is still waiting for payment (products, shipping, fees, coupons, addresses, payment method); WooCommerce recalculates the totals. It asks first and refuses an order that no longer needs payment.
-* Fixed: Claude Code with several sessions open kept losing its connection ("Needs authentication"), because sessions that refreshed at the same moment were refused. Within 60 seconds of a refresh the same request now gets the same new tokens, and the previous access token keeps working for that minute.
-* Fixed: on stores where another plugin brings the official MCP adapter (Elementor does), MCP requests made the adapter log that its own abilities did not exist.
-
 Older releases are listed in CHANGELOG.md in the plugin's GitHub repository.
 
 == Upgrade Notice ==
 
+= 2.2.0 =
+Batch updates and a Webhooks area. Reconnect Claude and other apps to be offered the writes you switched on; writes are no longer ticked in advance on the consent screen.
+
 = 2.1.4 =
 Tested with WordPress 7.2, and the consent text names what Yoast SEO 29.0 and WPForms 2.0.5 newly offer.
-
-= 2.1.3 =
-Apps with several sessions keep their connection when they refresh at once, and unpaid orders can be corrected with update_order.

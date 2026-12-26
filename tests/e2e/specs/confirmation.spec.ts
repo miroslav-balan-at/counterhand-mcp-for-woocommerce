@@ -190,6 +190,41 @@ test.describe( 'A person decides what moves money or reaches a customer', () => 
 		restoreChat();
 		await page.close();
 	} );
+
+	test( 'the chat shows every item of a batch before and after, and only an approval saves them', async ( { browser, baseURL } ) => {
+		const second = wp( 'wc', 'product', 'create', '--name=E2E gated two', '--regular_price=10', '--status=publish', '--user=e2e-admin', '--porcelain' ).trim();
+		const prices = () => [ product, second ].map( ( id ) => wp( 'post', 'meta', 'get', id, '_regular_price' ).trim() );
+		const page = await browser.newPage( { baseURL, storageState: adminStatePath } );
+		const restoreChat = patchOption( 'counterhand_chat', { provider: 'e2e-scripted', model: 'e2e-model' } );
+		const ask = async ( to: string ) => {
+			await page.goto( '/wp-admin/admin.php?page=counterhand-mcp' );
+			await page.evaluate( () => window.sessionStorage.clear() );
+			await page.locator( '#counterhand-chat-input' ).fill( `batch set products ${ product },${ second } to ${ to }` );
+			await page.locator( '#counterhand-chat-send' ).click();
+			await expect( page.locator( '.counterhand-confirm' ) ).toContainText( 'Approve this change?' );
+		};
+		try {
+			await ask( '55' );
+			const card = page.locator( '.counterhand-confirm' );
+			await expect( card.locator( '.counterhand-confirm__diff' ) ).toContainText( '1. regular_price' );
+			await expect( card.locator( '.counterhand-confirm__diff' ) ).toContainText( '2. regular_price' );
+			await expect( card.locator( '.counterhand-confirm__diff' ) ).toContainText( '55' );
+			expect( prices(), 'a preview saves nothing' ).toEqual( [ '10', '10' ] );
+
+			await card.getByRole( 'button', { name: 'Decline' } ).click();
+			await expect( card ).toContainText( 'Declined' );
+			expect( prices() ).toEqual( [ '10', '10' ] );
+
+			await ask( '66' );
+			await page.locator( '.counterhand-confirm' ).getByRole( 'button', { name: 'Approve' } ).click();
+			await expect( page.locator( '#counterhand-chat-log' ) ).toContainText( 'E2E model read the tool result.' );
+			expect( prices() ).toEqual( [ '66', '66' ] );
+		} finally {
+			restoreChat();
+			await page.close();
+			wp( 'post', 'delete', second, '--force' );
+		}
+	} );
 } );
 
 test.describe( 'Authorization details', () => {

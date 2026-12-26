@@ -2,6 +2,10 @@
 
 The two most recent releases are also in `readme.txt`; everything older lives here.
 
+## Unreleased
+
+* Fixed: the Connect apps steps for Claude and ChatGPT matched neither app any more. ChatGPT no longer needs Developer mode: a custom MCP server is added under Plugins, on Business, Enterprise and Edu plans, on the web. Claude adds one under Connectors with "+ Add" and "Add custom connector", and keeps Claude's own OAuth client, because the store does not offer dynamic client registration.
+
 ## 2.2.0
 
 * Fixed: with debugging on, the first request after activation logged "Translation loading for the woocommerce domain was triggered too early". The daily clean-up events were scheduled while the plugin booted, which makes WooCommerce translate its schedule labels before `init`; they are now scheduled on `init`.

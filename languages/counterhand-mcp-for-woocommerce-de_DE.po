@@ -1522,20 +1522,20 @@ msgid "Web, mobile and the desktop app — one connection covers all three, and 
 msgstr "Web, mobil und die Desktop-App — eine Verbindung deckt alle drei ab und erscheint auch in Claude Code."
 
 #: src/Features/Settings/McpClient.php:85
-msgid "Open Claude, then go to Customize → Connectors and press the + button."
-msgstr "Öffne Claude, gehe zu Anpassen → Konnektoren und klicke auf die Schaltfläche +."
+msgid "Open Claude's Connectors page, press + Add, then choose \"Add custom connector\"."
+msgstr "Öffne die Konnektoren-Seite von Claude, klicke auf + Hinzufügen und wähle \"Benutzerdefinierten Konnektor hinzufügen\"."
 
 #: src/Features/Settings/McpClient.php:86
-msgid "Choose \"Add custom connector\", give it a name and paste the store URL."
-msgstr "Wähle \"Benutzerdefinierten Konnektor hinzufügen\", gib ihm einen Namen und füge die Shop-URL ein."
+msgid "Paste the store URL, press Continue and keep OAuth, with Claude's OAuth client, as the sign-in method."
+msgstr "Füge die Shop-URL ein, klicke auf Weiter und lass OAuth mit Claudes eigenem OAuth-Client als Anmeldemethode stehen."
 
 #: src/Features/Settings/McpClient.php:87
-msgid "Press Add, then Connect — your browser opens this store's consent screen."
-msgstr "Klicke auf Hinzufügen und dann auf Verbinden — dein Browser öffnet den Berechtigungsbildschirm dieses Shops."
+msgid "Press Add, and Connect if Claude shows it — your browser opens this store's consent screen."
+msgstr "Klicke auf Hinzufügen und, falls Claude es anzeigt, auf Verbinden — dein Browser öffnet den Berechtigungsbildschirm dieses Shops."
 
 #: src/Features/Settings/McpClient.php:88
-msgid "Approve the areas it may reach. On Team and Enterprise plans an owner has to add the connector first."
-msgstr "Genehmige die Bereiche, die sie erreichen darf. In Team- und Enterprise-Tarifen muss zuerst ein Owner den Connector hinzufügen."
+msgid "Approve the areas it may reach. On Team and Enterprise plans an owner adds it first under Organization settings → Connectors, then each member presses Connect."
+msgstr "Genehmige die Bereiche, die sie erreichen darf. In Team- und Enterprise-Tarifen fügt ein Owner ihn zuerst unter Organisationseinstellungen → Konnektoren hinzu, dann klickt jedes Mitglied auf Verbinden."
 
 #: src/Features/Settings/McpClient.php:91
 #: src/Features/Settings/McpClient.php:109
@@ -1553,24 +1553,24 @@ msgid "ChatGPT"
 msgstr "ChatGPT"
 
 #: src/Features/Settings/McpClient.php:100
-msgid "Add the store as a custom connector. Needs a paid plan with developer mode switched on."
-msgstr "Füge den Shop als benutzerdefinierten Konnektor hinzu. Erfordert einen kostenpflichtigen Tarif mit eingeschaltetem Entwicklermodus."
+msgid "Add the store as a custom MCP server. Needs a Business, Enterprise or Edu plan, on the web."
+msgstr "Füge den Shop als benutzerdefinierten MCP-Server hinzu. Erfordert einen Business-, Enterprise- oder Edu-Tarif, im Web."
 
 #: src/Features/Settings/McpClient.php:103
-msgid "In ChatGPT, open Settings → Apps & Connectors → Advanced and turn on Developer mode."
-msgstr "Öffne in ChatGPT Einstellungen → Apps & Konnektoren → Erweitert und aktiviere den Entwicklermodus."
+msgid "In ChatGPT on the web, open Plugins, press + and choose \"Add custom MCP server\"."
+msgstr "Öffne in ChatGPT im Web die Plugins, klicke auf + und wähle \"Add custom MCP server\"."
 
 #: src/Features/Settings/McpClient.php:104
-msgid "Back in Connectors, choose \"Add custom connector\" and paste the store URL."
-msgstr "Wähle dann unter Konnektoren \"Benutzerdefinierten Konnektor hinzufügen\" und füge die Shop-URL ein."
+msgid "Give it a name, paste the store URL under Connection and choose OAuth for authentication."
+msgstr "Gib ihm einen Namen, füge die Shop-URL unter Connection ein und wähle OAuth als Authentifizierung."
 
 #: src/Features/Settings/McpClient.php:105
-msgid "Connect, then approve the areas it may reach on this store's consent screen."
-msgstr "Verbinde sie und genehmige dann auf der Freigabeseite dieses Shops die Bereiche, die sie erreichen darf."
+msgid "Tick the risk warning, choose \"Create as a plugin\" and install it, then approve the areas it may reach on this store's consent screen."
+msgstr "Bestätige den Risikohinweis, wähle \"Create as a plugin\" und installiere es, dann genehmige auf der Freigabeseite dieses Shops die Bereiche, die es erreichen darf."
 
 #: src/Features/Settings/McpClient.php:106
-msgid "Custom connectors are web only, and are not available on the free plan."
-msgstr "Benutzerdefinierte Konnektoren gibt es nur im Web und nicht im kostenlosen Tarif."
+msgid "On a Business plan only admins and owners can add it; it is not available in the mobile apps."
+msgstr "Im Business-Tarif können nur Admins und Owner ihn hinzufügen; in den mobilen Apps gibt es das nicht."
 
 #: src/Features/Settings/McpClient.php:111
 msgid "Copy URL & open ChatGPT"

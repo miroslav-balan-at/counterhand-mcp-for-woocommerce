@@ -1522,19 +1522,19 @@ msgid "Web, mobile and the desktop app — one connection covers all three, and 
 msgstr ""
 
 #: src/Features/Settings/McpClient.php:85
-msgid "Open Claude, then go to Customize → Connectors and press the + button."
+msgid "Open Claude's Connectors page, press + Add, then choose \"Add custom connector\"."
 msgstr ""
 
 #: src/Features/Settings/McpClient.php:86
-msgid "Choose \"Add custom connector\", give it a name and paste the store URL."
+msgid "Paste the store URL, press Continue and keep OAuth, with Claude's OAuth client, as the sign-in method."
 msgstr ""
 
 #: src/Features/Settings/McpClient.php:87
-msgid "Press Add, then Connect — your browser opens this store's consent screen."
+msgid "Press Add, and Connect if Claude shows it — your browser opens this store's consent screen."
 msgstr ""
 
 #: src/Features/Settings/McpClient.php:88
-msgid "Approve the areas it may reach. On Team and Enterprise plans an owner has to add the connector first."
+msgid "Approve the areas it may reach. On Team and Enterprise plans an owner adds it first under Organization settings → Connectors, then each member presses Connect."
 msgstr ""
 
 #: src/Features/Settings/McpClient.php:91
@@ -1553,23 +1553,23 @@ msgid "ChatGPT"
 msgstr ""
 
 #: src/Features/Settings/McpClient.php:100
-msgid "Add the store as a custom connector. Needs a paid plan with developer mode switched on."
+msgid "Add the store as a custom MCP server. Needs a Business, Enterprise or Edu plan, on the web."
 msgstr ""
 
 #: src/Features/Settings/McpClient.php:103
-msgid "In ChatGPT, open Settings → Apps & Connectors → Advanced and turn on Developer mode."
+msgid "In ChatGPT on the web, open Plugins, press + and choose \"Add custom MCP server\"."
 msgstr ""
 
 #: src/Features/Settings/McpClient.php:104
-msgid "Back in Connectors, choose \"Add custom connector\" and paste the store URL."
+msgid "Give it a name, paste the store URL under Connection and choose OAuth for authentication."
 msgstr ""
 
 #: src/Features/Settings/McpClient.php:105
-msgid "Connect, then approve the areas it may reach on this store's consent screen."
+msgid "Tick the risk warning, choose \"Create as a plugin\" and install it, then approve the areas it may reach on this store's consent screen."
 msgstr ""
 
 #: src/Features/Settings/McpClient.php:106
-msgid "Custom connectors are web only, and are not available on the free plan."
+msgid "On a Business plan only admins and owners can add it; it is not available in the mobile apps."
 msgstr ""
 
 #: src/Features/Settings/McpClient.php:111

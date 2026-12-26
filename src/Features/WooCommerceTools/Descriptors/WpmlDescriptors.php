@@ -9,6 +9,7 @@ use Counterhand\Features\WooCommerceTools\Domain\DescriptorProvider;
 use Counterhand\Features\WooCommerceTools\Domain\ExistingTranslationPolicy;
 use Counterhand\Features\WooCommerceTools\Domain\FieldProfile;
 use Counterhand\Features\WooCommerceTools\Domain\NewTranslationPolicy;
+use Counterhand\Features\WooCommerceTools\Domain\Noun;
 use Counterhand\Features\WooCommerceTools\Domain\Operation;
 use Counterhand\Features\WooCommerceTools\Domain\OperationDescriptor;
 use Counterhand\Features\WooCommerceTools\Domain\ResourceDescriptor;
@@ -221,7 +222,7 @@ final readonly class WpmlDescriptors implements DescriptorProvider {
 					ToolName::from( 'create_' . $tool_noun . '_translation' ),
 					Operation::CreateItem,
 					new FieldProfile( self::TERM_TEXT, self::TERM_OUTPUT, false ),
-					description_override: sprintf( 'Add a translation of a %s. Customers see it at once. A language that already has a translation is refused.', $singular ),
+					description_override: sprintf( 'Add a translation of %s. Customers see it at once. A language that already has a translation is refused.', Noun::with_article( $singular ) ),
 					forced_params: self::TERM_WRITE,
 					policy: new NewTranslationPolicy( $elements ),
 					declared_arguments: self::NEW_TRANSLATION
@@ -230,7 +231,7 @@ final readonly class WpmlDescriptors implements DescriptorProvider {
 					ToolName::from( 'update_' . $tool_noun . '_translation' ),
 					Operation::UpdateItem,
 					new FieldProfile( [ 'id', ...self::TERM_TEXT ], self::TERM_OUTPUT, false ),
-					description_override: sprintf( 'Change the text of a %s translation. Customers see it at once. A term in the store\'s default language is refused.', $singular ),
+					description_override: sprintf( 'Change the text of %s translation. Customers see it at once. A term in the store\'s default language is refused.', Noun::with_article( $singular ) ),
 					forced_params: self::TERM_WRITE,
 					policy: new ExistingTranslationPolicy( $elements, sends_its_language: true ),
 					declared_arguments: self::OWN_LANGUAGE

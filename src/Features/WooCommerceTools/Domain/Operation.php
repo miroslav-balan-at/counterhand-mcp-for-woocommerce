@@ -83,14 +83,14 @@ enum Operation: string {
 		return match ( $this ) { // phpcs:ignore PHPCompatibility.Variables.ForbiddenThisUseContexts.OutsideObjectContext -- $this is valid in enum methods (PHP 8.1+), sniff false positive.
 			self::GetItems   => sprintf(
 				'List %s in the store. Results are paginated: pass page and per_page. The response reports total and total_pages, so you can tell up front whether another page is worth fetching.',
-				$plural
+				Noun::readable( $plural )
 			),
-			self::GetItem    => sprintf( 'Fetch one %s by its numeric id.', $singular ),
-			self::CreateItem => sprintf( 'Create a %s.', $singular ),
-			self::UpdateItem => sprintf( 'Update an existing %s. Only the fields you pass are changed.', $singular ),
+			self::GetItem    => sprintf( 'Fetch one %s by its numeric id.', Noun::readable( $singular ) ),
+			self::CreateItem => sprintf( 'Create %s.', Noun::with_article( $singular ) ),
+			self::UpdateItem => sprintf( 'Update an existing %s. Only the fields you pass are changed.', Noun::readable( $singular ) ),
 			self::DeleteItem => sprintf(
-				'Delete a %s. WooCommerce moves it to the trash unless force is true, which deletes it permanently and cannot be undone.',
-				$singular
+				'Delete %s. WooCommerce moves it to the trash unless force is true, which deletes it permanently and cannot be undone.',
+				Noun::with_article( $singular )
 			),
 		};
 	}

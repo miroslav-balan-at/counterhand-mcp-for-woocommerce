@@ -2,6 +2,10 @@
 
 The two most recent releases are also in `readme.txt`; everything older lives here.
 
+## Unreleased
+
+* Fixed: some tool descriptions an app is sent read badly: list tools named their resource by its key ("List product_categories"), "a" stood before a vowel ("Create a attribute term", "Set one custom field on a order"), and update_product and update_post said "Only the fields you pass are changed." twice. Tool names, arguments and results are unchanged.
+
 ## 2.2.1
 
 * Fixed: the Connect apps steps for Claude and ChatGPT matched neither app any more. ChatGPT no longer needs Developer mode: a custom MCP server is added under Plugins, on Business, Enterprise and Edu plans, on the web. Claude adds one under Connectors with "+ Add" and "Add custom connector", and keeps Claude's own OAuth client, because the store does not offer dynamic client registration.

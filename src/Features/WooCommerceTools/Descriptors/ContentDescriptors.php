@@ -95,7 +95,7 @@ final readonly class ContentDescriptors implements DescriptorProvider {
 						[ 'title', 'content', 'excerpt', 'status', 'slug', 'categories', 'tags', 'featured_media', 'date' ],
 						self::ITEM_FIELDS
 					),
-					'Only the fields you pass are changed. status "publish" makes a draft live on the site.'
+					'status "publish" makes a draft live on the site.'
 				),
 				new OperationDescriptor(
 					ToolName::from( 'delete_post' ),

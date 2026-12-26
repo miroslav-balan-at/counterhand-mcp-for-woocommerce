@@ -2,7 +2,7 @@
 
 The two most recent releases are also in `readme.txt`; everything older lives here.
 
-## Unreleased
+## 2.2.2
 
 * Fixed: some tool descriptions an app is sent read badly: list tools named their resource by its key ("List product_categories"), "a" stood before a vowel ("Create a attribute term", "Set one custom field on a order"), and update_product and update_post said "Only the fields you pass are changed." twice. Tool names, arguments and results are unchanged.
 

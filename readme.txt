@@ -44,12 +44,12 @@ Your store gets one MCP endpoint at `https://yourstore.com/mcp`, and apps connec
 * **Revoke anytime** — Connect apps › Connected apps lists every app; one click cuts off its access.
 * **Opt-in activity log** — record every tool call, with names, addresses, emails and phone numbers masked before storage, configurable retention and one-click clearing.
 
-= 139 tools, in areas you switch on one by one =
+= 140 tools, in areas you switch on one by one =
 
 Every area is its own switch on the Access screen, with Can read and Can change as separate switches. A fresh install exposes **Products, Orders and Reports, read-only** — everything else is off until you turn it on, and upgrading never widens what your store exposes.
 
 * **Catalog** — Products (12), Categories & tags (25), Variations (6), Reviews (5), Coupons (8)
-* **Sales** — Orders (12), Refunds (4), Customers (3)
+* **Sales** — Orders (13), Refunds (4), Customers (3)
 * **Insights** — Reports (8)
 * **Content** — Posts & pages (10)
 * **Store setup** — Shipping (14), Taxes (8), Reference data (7)
@@ -74,6 +74,7 @@ Off until you switch each on: WPML, Germanized and Germanized Pro, Contact Form 
 = More than tools =
 
 * **Overview** — opens first: what is still to set up, whether AI access is on, the connected apps, and what AI did today.
+* **Batch updates** — prices, stock or order status for up to 25 records in one call. Each is checked first, and one approval covers the list.
 * **Rewrites** — the AI model drafts new descriptions for up to 25 products in a category. Nothing changes until you approve each text, and with undo history on an applied text can be undone.
 * **Weekly report** — each person can ask for last week's sales, best sellers and waiting orders by email every Monday, as WooCommerce's own reports state them. With an AI model chosen, a short summary written by AI comes first, labelled as such.
 * **Activity** — every call apps and the chat made, newest first, if you switch recording on.

@@ -9,7 +9,7 @@
                 {
                     "name": "get_product_categories",
                     "access": "read",
-                    "description": "List product_categories in the store. Results are paginated: pass page and per_page. The response reports total and total_pages, so you can tell up front whether another page is worth fetching. Categories nest: pass parent to place one under another, and read parent back to see where it sits."
+                    "description": "List product categories in the store. Results are paginated: pass page and per_page. The response reports total and total_pages, so you can tell up front whether another page is worth fetching. Categories nest: pass parent to place one under another, and read parent back to see where it sits."
                 },
                 {
                     "name": "get_product_category",
@@ -34,7 +34,7 @@
                 {
                     "name": "get_product_tags",
                     "access": "read",
-                    "description": "List product_tags in the store. Results are paginated: pass page and per_page. The response reports total and total_pages, so you can tell up front whether another page is worth fetching. Tags are flat — unlike categories they do not nest."
+                    "description": "List product tags in the store. Results are paginated: pass page and per_page. The response reports total and total_pages, so you can tell up front whether another page is worth fetching. Tags are flat — unlike categories they do not nest."
                 },
                 {
                     "name": "get_product_tag",
@@ -59,7 +59,7 @@
                 {
                     "name": "get_product_attributes",
                     "access": "read",
-                    "description": "List product_attributes in the store. Results are paginated: pass page and per_page. The response reports total and total_pages, so you can tell up front whether another page is worth fetching. These are the attribute definitions such as Colour or Size. Use get_attribute_terms with an attribute id to see the values it can take."
+                    "description": "List product attributes in the store. Results are paginated: pass page and per_page. The response reports total and total_pages, so you can tell up front whether another page is worth fetching. These are the attribute definitions such as Colour or Size. Use get_attribute_terms with an attribute id to see the values it can take."
                 },
                 {
                     "name": "get_product_attribute",
@@ -84,7 +84,7 @@
                 {
                     "name": "get_attribute_terms",
                     "access": "read",
-                    "description": "List attribute_terms in the store. Results are paginated: pass page and per_page. The response reports total and total_pages, so you can tell up front whether another page is worth fetching. The values one attribute can take, e.g. Red and Blue under Colour. attribute_id identifies which attribute."
+                    "description": "List attribute terms in the store. Results are paginated: pass page and per_page. The response reports total and total_pages, so you can tell up front whether another page is worth fetching. The values one attribute can take, e.g. Red and Blue under Colour. attribute_id identifies which attribute."
                 },
                 {
                     "name": "get_attribute_term",
@@ -94,7 +94,7 @@
                 {
                     "name": "create_attribute_term",
                     "access": "write",
-                    "description": "Create a attribute term."
+                    "description": "Create an attribute term."
                 },
                 {
                     "name": "update_attribute_term",
@@ -104,12 +104,12 @@
                 {
                     "name": "delete_attribute_term",
                     "access": "write",
-                    "description": "Delete a attribute term. WooCommerce moves it to the trash unless force is true, which deletes it permanently and cannot be undone. force is required, because WooCommerce does not trash terms."
+                    "description": "Delete an attribute term. WooCommerce moves it to the trash unless force is true, which deletes it permanently and cannot be undone. force is required, because WooCommerce does not trash terms."
                 },
                 {
                     "name": "get_shipping_classes",
                     "access": "read",
-                    "description": "List shipping_classes in the store. Results are paginated: pass page and per_page. The response reports total and total_pages, so you can tell up front whether another page is worth fetching. A shipping class groups products that ship alike; the rates themselves are set per shipping zone method."
+                    "description": "List shipping classes in the store. Results are paginated: pass page and per_page. The response reports total and total_pages, so you can tell up front whether another page is worth fetching. A shipping class groups products that ship alike; the rates themselves are set per shipping zone method."
                 },
                 {
                     "name": "get_shipping_class",
@@ -144,7 +144,7 @@
                 {
                     "name": "get_shipping_zones",
                     "access": "read",
-                    "description": "List shipping_zones in the store. Results are paginated: pass page and per_page. The response reports total and total_pages, so you can tell up front whether another page is worth fetching. A zone is a set of regions plus the delivery methods offered there. Zone 0, \"Locations not covered by your other zones\", is WooCommerce's fallback and always exists."
+                    "description": "List shipping zones in the store. Results are paginated: pass page and per_page. The response reports total and total_pages, so you can tell up front whether another page is worth fetching. A zone is a set of regions plus the delivery methods offered there. Zone 0, \"Locations not covered by your other zones\", is WooCommerce's fallback and always exists."
                 },
                 {
                     "name": "get_shipping_zone",
@@ -259,12 +259,12 @@
                 {
                     "name": "set_order_meta",
                     "access": "write",
-                    "description": "Set one custom field on a order, creating it if it is not there and replacing it if it is. Other custom fields are left alone. Keys that WooCommerce keeps for its own bookkeeping cannot be written, because changing one behind the API leaves the record inconsistent."
+                    "description": "Set one custom field on an order, creating it if it is not there and replacing it if it is. Other custom fields are left alone. Keys that WooCommerce keeps for its own bookkeeping cannot be written, because changing one behind the API leaves the record inconsistent."
                 },
                 {
                     "name": "delete_order_meta",
                     "access": "write",
-                    "description": "Remove one custom field from a order. This cannot be undone, and a field another plugin relies on will simply be gone — read it with get_order_meta first."
+                    "description": "Remove one custom field from an order. This cannot be undone, and a field another plugin relies on will simply be gone — read it with get_order_meta first."
                 },
                 {
                     "name": "get_order_notes",
@@ -314,7 +314,7 @@
                 {
                     "name": "update_product",
                     "access": "write",
-                    "description": "Update an existing product. Only the fields you pass are changed. Only the fields you pass are changed. Use status \"publish\" to take a draft live. categories replaces the stored list rather than adding to it."
+                    "description": "Update an existing product. Only the fields you pass are changed. Use status \"publish\" to take a draft live. categories replaces the stored list rather than adding to it."
                 },
                 {
                     "name": "batch_update_products",
@@ -384,7 +384,7 @@
                 {
                     "name": "update_post",
                     "access": "write",
-                    "description": "Update an existing post. Only the fields you pass are changed. Only the fields you pass are changed. status \"publish\" makes a draft live on the site."
+                    "description": "Update an existing post. Only the fields you pass are changed. status \"publish\" makes a draft live on the site."
                 },
                 {
                     "name": "delete_post",
@@ -529,7 +529,7 @@
                 {
                     "name": "get_tax_rates",
                     "access": "read",
-                    "description": "List tax_rates in the store. Results are paginated: pass page and per_page. The response reports total and total_pages, so you can tell up front whether another page is worth fetching. rate is a percentage as a decimal string, e.g. \"20.0000\". class filters to one tax class; omit it for the standard rates."
+                    "description": "List tax rates in the store. Results are paginated: pass page and per_page. The response reports total and total_pages, so you can tell up front whether another page is worth fetching. rate is a percentage as a decimal string, e.g. \"20.0000\". class filters to one tax class; omit it for the standard rates."
                 },
                 {
                     "name": "get_tax_rate",
@@ -769,7 +769,7 @@
                 {
                     "name": "get_system_status_tool",
                     "access": "read",
-                    "description": "Fetch one system_tool by its numeric id. Describes one maintenance tool without running it."
+                    "description": "Fetch one system tool by its numeric id. Describes one maintenance tool without running it."
                 },
                 {
                     "name": "run_system_status_tool",
@@ -1153,7 +1153,7 @@
                 {
                     "name": "create_allergen",
                     "access": "write",
-                    "description": "Create a allergen."
+                    "description": "Create an allergen."
                 },
                 {
                     "name": "update_allergen",
@@ -1452,12 +1452,12 @@
                 {
                     "name": "create_attribute_term_translation",
                     "access": "write",
-                    "description": "Add a translation of a attribute term. Customers see it at once. A language that already has a translation is refused."
+                    "description": "Add a translation of an attribute term. Customers see it at once. A language that already has a translation is refused."
                 },
                 {
                     "name": "update_attribute_term_translation",
                     "access": "write",
-                    "description": "Change the text of a attribute term translation. Customers see it at once. A term in the store's default language is refused."
+                    "description": "Change the text of an attribute term translation. Customers see it at once. A term in the store's default language is refused."
                 },
                 {
                     "name": "get_translatable_strings",

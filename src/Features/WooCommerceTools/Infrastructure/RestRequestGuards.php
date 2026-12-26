@@ -37,6 +37,14 @@ final class RestRequestGuards {
 	 */
 	public const KEEP_UNSENT = 'counterhand_keep_unsent';
 
+	/**
+	 * WooCommerce Multilingual names a term's translations through get_term_by(), which
+	 * WPML maps to the current language, so each other language read as the term itself
+	 * or its translation (Multilingual 5.9.3, WPML 6.0.1). The ids are rebuilt from the
+	 * links WPML stores.
+	 */
+	public const TERM_TRANSLATION_IDS = 'counterhand_term_translation_ids';
+
 	private const NESTED_PASSWORD_VALUE = 'acf/rest/format_value_for_rest/type=password';
 
 	private const VALUE_WRITE = 'acf/pre_update_value';
@@ -45,6 +53,9 @@ final class RestRequestGuards {
 
 	/** @var array<string, mixed> */
 	private array $form_integrations = [];
+
+	/** @var list<string> */
+	private array $term_filters = [];
 
 	public function register(): void {
 		add_filter( 'rest_request_before_callbacks', [ $this, 'before' ], 10, 3 );
@@ -76,6 +87,14 @@ final class RestRequestGuards {
 			add_action( 'wpcf7_save_contact_form', [ $this, 'restore_form_integrations' ], 11 );
 		}
 
+		if ( null !== $request->get_param( self::TERM_TRANSLATION_IDS ) ) {
+			$this->term_filters = $this->term_response_filters();
+
+			foreach ( $this->term_filters as $filter ) {
+				add_filter( $filter, [ $this, 'term_translation_ids' ], 11, 2 );
+			}
+		}
+
 		return $response;
 	}
 
@@ -91,7 +110,49 @@ final class RestRequestGuards {
 		remove_action( 'wpcf7_save_contact_form', [ $this, 'remember_form_integrations' ], 9 );
 		remove_action( 'wpcf7_save_contact_form', [ $this, 'restore_form_integrations' ], 11 );
 
+		foreach ( $this->term_filters as $filter ) {
+			remove_filter( $filter, [ $this, 'term_translation_ids' ], 11 );
+		}
+		$this->term_filters = [];
+
 		return $response;
+	}
+
+	/**
+	 * @param  mixed $response WooCommerce's response for one term.
+	 * @param  mixed $term     The WP_Term it was built from.
+	 * @return mixed
+	 */
+	public function term_translation_ids( mixed $response, mixed $term ): mixed {
+		if ( ! $response instanceof \WP_REST_Response || ! is_object( $term ) || ! isset( $term->term_taxonomy_id, $term->taxonomy ) ) {
+			return $response;
+		}
+
+		$data = $response->get_data();
+
+		if ( ! is_array( $data ) || empty( $data['translations'] ) ) {
+			return $response;
+		}
+
+		$type = 'tax_' . $term->taxonomy;
+		$rows = apply_filters( 'wpml_get_element_translations', null, apply_filters( 'wpml_element_trid', null, $term->term_taxonomy_id, $type ), $type );
+
+		if ( ! is_array( $rows ) ) {
+			return $response;
+		}
+
+		// element_id is the term_taxonomy_id, which a store can number apart from the term id.
+		$data['translations'] = array_map( static fn ( object $row ): int => (int) $row->term_id, array_filter( $rows, static fn ( mixed $row ): bool => is_object( $row ) && isset( $row->term_id ) ) );
+		$response->set_data( $data );
+
+		return $response;
+	}
+
+	/** @return list<string> */
+	private function term_response_filters(): array {
+		$taxonomies = [ 'product_cat', 'product_tag', ...( function_exists( 'wc_get_attribute_taxonomy_names' ) ? wc_get_attribute_taxonomy_names() : [] ) ];
+
+		return array_map( static fn ( string $taxonomy ): string => 'woocommerce_rest_prepare_' . $taxonomy, $taxonomies );
 	}
 
 	/**

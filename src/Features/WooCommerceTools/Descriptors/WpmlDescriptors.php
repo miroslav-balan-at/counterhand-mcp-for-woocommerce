@@ -79,6 +79,13 @@ final readonly class WpmlDescriptors implements DescriptorProvider {
 
 	private const TERM_OUTPUT = [ 'id', ...self::TERM_TEXT, 'lang', 'translations' ];
 
+	private const TERM_READ = [ RestRequestGuards::TERM_TRANSLATION_IDS => 1 ];
+
+	private const TERM_WRITE = [
+		RestRequestGuards::NO_UNFILTERED_HTML   => 1,
+		RestRequestGuards::TERM_TRANSLATION_IDS => 1,
+	];
+
 	/** @return list<ResourceDescriptor> */
 	public function resources(): array {
 		return [
@@ -206,6 +213,7 @@ final readonly class WpmlDescriptors implements DescriptorProvider {
 					Operation::GetItems,
 					new FieldProfile( self::LIST_INPUT, self::TERM_OUTPUT, false ),
 					description_override: sprintf( 'List %s with their language and the id of each translation. An empty translations means WPML records no language for it, and it cannot be translated until an administrator sets one.', $plural ),
+					forced_params: self::TERM_READ,
 					policy: new TranslationListPolicy(),
 					declared_arguments: self::LANGUAGE
 				),
@@ -214,7 +222,7 @@ final readonly class WpmlDescriptors implements DescriptorProvider {
 					Operation::CreateItem,
 					new FieldProfile( self::TERM_TEXT, self::TERM_OUTPUT, false ),
 					description_override: sprintf( 'Add a translation of a %s. Customers see it at once. A language that already has a translation is refused.', $singular ),
-					forced_params: [ RestRequestGuards::NO_UNFILTERED_HTML => 1 ],
+					forced_params: self::TERM_WRITE,
 					policy: new NewTranslationPolicy( $elements ),
 					declared_arguments: self::NEW_TRANSLATION
 				),
@@ -223,7 +231,7 @@ final readonly class WpmlDescriptors implements DescriptorProvider {
 					Operation::UpdateItem,
 					new FieldProfile( [ 'id', ...self::TERM_TEXT ], self::TERM_OUTPUT, false ),
 					description_override: sprintf( 'Change the text of a %s translation. Customers see it at once. A term in the store\'s default language is refused.', $singular ),
-					forced_params: [ RestRequestGuards::NO_UNFILTERED_HTML => 1 ],
+					forced_params: self::TERM_WRITE,
 					policy: new ExistingTranslationPolicy( $elements, sends_its_language: true ),
 					declared_arguments: self::OWN_LANGUAGE
 				),

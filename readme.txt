@@ -255,6 +255,7 @@ Yes. Each site of a network has its own connections, its own switch and its own 
 = 2.2.0 =
 * New: batch_update_products, batch_update_product_variations and batch_update_order_statuses change up to 25 records in one call. Each item goes through the same checks, confirmation, preview and undo history as a single change, every item is checked before anything is saved, and one confirmation covers the whole list. In the chat, the approval card shows each item before and after.
 * New: a Webhooks area under Advanced, off by default and always recorded in Activity. An app can list, rename, pause, disable or (after asking) delete a webhook, never create one, resume one or change where it sends. Only the receiving service's domain is shown, never the full address or the secret.
+* Fixed: with WPML 6, the category, tag and attribute term translation tools showed the wrong ids for other languages and refused to change a translation.
 * Fixed: connecting Claude showed every write as "Not requested", even with Can change switched on. Apps connected before must connect again to be offered the writes.
 * Changed: on the consent screen writes are no longer ticked in advance; the person ticks each one.
 * Changed: Yoast SEO 29.1 adds four read-only abilities (feature statuses, the SEO data optimization status, the site representation and a user's author schema), and the consent text names what they reach.

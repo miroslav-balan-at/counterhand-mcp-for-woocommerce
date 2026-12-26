@@ -6,6 +6,8 @@ namespace Counterhand\Tests\Unit\Features\WooCommerceTools\Infrastructure;
 
 use Counterhand\Features\WooCommerceTools\Descriptors\AcfDescriptors;
 use Counterhand\Features\WooCommerceTools\Infrastructure\RestRequestGuards;
+use Brain\Monkey\Filters;
+use Counterhand\Features\WooCommerceTools\Descriptors\WpmlDescriptors;
 use Counterhand\Tests\Unit\TestCase;
 
 final class RestRequestGuardsTest extends TestCase {
@@ -60,6 +62,47 @@ final class RestRequestGuardsTest extends TestCase {
 						$this->assertArrayHasKey( RestRequestGuards::NO_UNFILTERED_HTML, $operation->forced_params, $operation->name->value );
 					}
 				}
+			}
+		}
+	}
+
+	/** Multilingual answered with the term's own id, or its translation's, for every language. */
+	public function test_term_translations_name_each_language_s_term_id_not_its_taxonomy_id(): void {
+		Filters\expectApplied( 'wpml_element_trid' )->with( null, 31, 'tax_product_cat' )->andReturn( 9040 );
+		Filters\expectApplied( 'wpml_get_element_translations' )->with( null, 9040, 'tax_product_cat' )->andReturn(
+			[
+				'en' => (object) [ 'element_id' => '31', 'term_id' => '30' ],
+				'de' => (object) [ 'element_id' => '33', 'term_id' => '32' ],
+			]
+		);
+		$response = new \WP_REST_Response(
+			[
+				'id'           => 30,
+				'translations' => [ 'en' => 32, 'de' => 32 ],
+			]
+		);
+
+		( new RestRequestGuards() )->term_translation_ids( $response, (object) [ 'term_taxonomy_id' => 31, 'taxonomy' => 'product_cat' ] );
+
+		$this->assertSame( [ 'en' => 30, 'de' => 32 ], $response->get_data()['translations'] );
+	}
+
+	public function test_a_term_with_no_recorded_language_keeps_its_empty_translations(): void {
+		$response = new \WP_REST_Response( [ 'translations' => [] ] );
+
+		( new RestRequestGuards() )->term_translation_ids( $response, (object) [ 'term_taxonomy_id' => 31, 'taxonomy' => 'product_cat' ] );
+
+		$this->assertSame( [], $response->get_data()['translations'] );
+	}
+
+	public function test_every_wpml_term_operation_forces_the_marker(): void {
+		foreach ( ( new WpmlDescriptors() )->resources() as $resource ) {
+			if ( ! str_ends_with( $resource->id, '_categories' ) && ! str_ends_with( $resource->id, '_tags' ) && ! str_ends_with( $resource->id, '_terms' ) ) {
+				continue;
+			}
+
+			foreach ( $resource->operations as $operation ) {
+				$this->assertArrayHasKey( RestRequestGuards::TERM_TRANSLATION_IDS, $operation->forced_params, $operation->name->value );
 			}
 		}
 	}

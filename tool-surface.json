@@ -16,13 +16,13 @@
             "slug": "orders",
             "label": "Orders",
             "description": "Orders, totals, line items and customer addresses.",
-            "tools": 12
+            "tools": 13
         },
         {
             "slug": "products",
             "label": "Products",
             "description": "Names, prices, stock, categories and images.",
-            "tools": 11
+            "tools": 12
         },
         {
             "slug": "content",
@@ -58,7 +58,7 @@
             "slug": "variations",
             "label": "Variations",
             "description": "The size, colour and other variants of a variable product, each with its own price and stock.",
-            "tools": 5
+            "tools": 6
         },
         {
             "slug": "reviews",
@@ -85,6 +85,12 @@
             "tools": 4
         },
         {
+            "slug": "webhooks",
+            "label": "Webhooks",
+            "description": "Where the store sends its order, product, customer and coupon events. An app can rename, pause or delete a webhook, never create one or change where it sends.",
+            "tools": 4
+        },
+        {
             "slug": "customers",
             "label": "Customers",
             "description": "Registered customers and their addresses. Guest buyers appear under Orders.",
@@ -104,7 +110,7 @@
         }
     ],
     "totals": {
-        "groups": 17,
-        "tools": 133
+        "groups": 18,
+        "tools": 140
     }
 }

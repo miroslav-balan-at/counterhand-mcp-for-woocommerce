@@ -4,109 +4,705 @@
             "slug": "taxonomy",
             "label": "Categories & tags",
             "description": "How the catalog is organised: categories, tags, brands, attributes and shipping classes.",
-            "tools": 25
+            "tools": 25,
+            "tool_names": [
+                {
+                    "name": "get_product_categories",
+                    "access": "read"
+                },
+                {
+                    "name": "get_product_category",
+                    "access": "read"
+                },
+                {
+                    "name": "create_product_category",
+                    "access": "write"
+                },
+                {
+                    "name": "update_product_category",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_product_category",
+                    "access": "write"
+                },
+                {
+                    "name": "get_product_tags",
+                    "access": "read"
+                },
+                {
+                    "name": "get_product_tag",
+                    "access": "read"
+                },
+                {
+                    "name": "create_product_tag",
+                    "access": "write"
+                },
+                {
+                    "name": "update_product_tag",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_product_tag",
+                    "access": "write"
+                },
+                {
+                    "name": "get_product_attributes",
+                    "access": "read"
+                },
+                {
+                    "name": "get_product_attribute",
+                    "access": "read"
+                },
+                {
+                    "name": "create_product_attribute",
+                    "access": "write"
+                },
+                {
+                    "name": "update_product_attribute",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_product_attribute",
+                    "access": "write"
+                },
+                {
+                    "name": "get_attribute_terms",
+                    "access": "read"
+                },
+                {
+                    "name": "get_attribute_term",
+                    "access": "read"
+                },
+                {
+                    "name": "create_attribute_term",
+                    "access": "write"
+                },
+                {
+                    "name": "update_attribute_term",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_attribute_term",
+                    "access": "write"
+                },
+                {
+                    "name": "get_shipping_classes",
+                    "access": "read"
+                },
+                {
+                    "name": "get_shipping_class",
+                    "access": "read"
+                },
+                {
+                    "name": "create_shipping_class",
+                    "access": "write"
+                },
+                {
+                    "name": "update_shipping_class",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_shipping_class",
+                    "access": "write"
+                }
+            ]
         },
         {
             "slug": "shipping",
             "label": "Shipping",
             "description": "Shipping zones, the regions they cover and the methods offered in each.",
-            "tools": 14
+            "tools": 14,
+            "tool_names": [
+                {
+                    "name": "get_shipping_zones",
+                    "access": "read"
+                },
+                {
+                    "name": "get_shipping_zone",
+                    "access": "read"
+                },
+                {
+                    "name": "create_shipping_zone",
+                    "access": "write"
+                },
+                {
+                    "name": "update_shipping_zone",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_shipping_zone",
+                    "access": "write"
+                },
+                {
+                    "name": "get_shipping_zone_locations",
+                    "access": "read"
+                },
+                {
+                    "name": "update_shipping_zone_locations",
+                    "access": "write"
+                },
+                {
+                    "name": "get_shipping_zone_methods",
+                    "access": "read"
+                },
+                {
+                    "name": "get_shipping_zone_method",
+                    "access": "read"
+                },
+                {
+                    "name": "create_shipping_zone_method",
+                    "access": "write"
+                },
+                {
+                    "name": "update_shipping_zone_method",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_shipping_zone_method",
+                    "access": "write"
+                },
+                {
+                    "name": "get_shipping_methods",
+                    "access": "read"
+                },
+                {
+                    "name": "get_shipping_method",
+                    "access": "read"
+                }
+            ]
         },
         {
             "slug": "orders",
             "label": "Orders",
             "description": "Orders, totals, line items and customer addresses.",
-            "tools": 13
+            "tools": 13,
+            "tool_names": [
+                {
+                    "name": "list_orders",
+                    "access": "read"
+                },
+                {
+                    "name": "get_order",
+                    "access": "read"
+                },
+                {
+                    "name": "create_order",
+                    "access": "write"
+                },
+                {
+                    "name": "update_order",
+                    "access": "write"
+                },
+                {
+                    "name": "update_order_status",
+                    "access": "write"
+                },
+                {
+                    "name": "batch_update_order_statuses",
+                    "access": "write"
+                },
+                {
+                    "name": "get_order_meta",
+                    "access": "read"
+                },
+                {
+                    "name": "set_order_meta",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_order_meta",
+                    "access": "write"
+                },
+                {
+                    "name": "get_order_notes",
+                    "access": "read"
+                },
+                {
+                    "name": "get_order_note",
+                    "access": "read"
+                },
+                {
+                    "name": "add_order_note",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_order_note",
+                    "access": "write"
+                }
+            ]
         },
         {
             "slug": "products",
             "label": "Products",
             "description": "Names, prices, stock, categories and images.",
-            "tools": 12
+            "tools": 12,
+            "tool_names": [
+                {
+                    "name": "list_products",
+                    "access": "read"
+                },
+                {
+                    "name": "get_product",
+                    "access": "read"
+                },
+                {
+                    "name": "create_product",
+                    "access": "write"
+                },
+                {
+                    "name": "update_product",
+                    "access": "write"
+                },
+                {
+                    "name": "batch_update_products",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_product",
+                    "access": "write"
+                },
+                {
+                    "name": "get_product_meta",
+                    "access": "read"
+                },
+                {
+                    "name": "set_product_meta",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_product_meta",
+                    "access": "write"
+                },
+                {
+                    "name": "describe_woocommerce_fields",
+                    "access": "read"
+                },
+                {
+                    "name": "get_product_currency_prices",
+                    "access": "read"
+                },
+                {
+                    "name": "set_product_currency_prices",
+                    "access": "write"
+                }
+            ]
         },
         {
             "slug": "content",
             "label": "Posts & pages",
             "description": "WordPress blog posts and pages. Products and orders are not affected.",
-            "tools": 10
+            "tools": 10,
+            "tool_names": [
+                {
+                    "name": "get_posts",
+                    "access": "read"
+                },
+                {
+                    "name": "get_post",
+                    "access": "read"
+                },
+                {
+                    "name": "create_post",
+                    "access": "write"
+                },
+                {
+                    "name": "update_post",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_post",
+                    "access": "write"
+                },
+                {
+                    "name": "get_pages",
+                    "access": "read"
+                },
+                {
+                    "name": "get_page",
+                    "access": "read"
+                },
+                {
+                    "name": "create_page",
+                    "access": "write"
+                },
+                {
+                    "name": "update_page",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_page",
+                    "access": "write"
+                }
+            ]
         },
         {
             "slug": "reports",
             "label": "Reports",
             "description": "Sales totals, best sellers and store statistics.",
-            "tools": 8
+            "tools": 8,
+            "tool_names": [
+                {
+                    "name": "get_sales_report",
+                    "access": "read"
+                },
+                {
+                    "name": "get_top_sellers",
+                    "access": "read"
+                },
+                {
+                    "name": "get_order_totals",
+                    "access": "read"
+                },
+                {
+                    "name": "get_product_totals",
+                    "access": "read"
+                },
+                {
+                    "name": "get_customer_totals",
+                    "access": "read"
+                },
+                {
+                    "name": "get_coupon_totals",
+                    "access": "read"
+                },
+                {
+                    "name": "get_review_totals",
+                    "access": "read"
+                },
+                {
+                    "name": "get_store_overview",
+                    "access": "read"
+                }
+            ]
         },
         {
             "slug": "coupons",
             "label": "Coupons",
             "description": "Discount codes, their amounts, limits and expiry dates.",
-            "tools": 8
+            "tools": 8,
+            "tool_names": [
+                {
+                    "name": "get_coupons",
+                    "access": "read"
+                },
+                {
+                    "name": "get_coupon",
+                    "access": "read"
+                },
+                {
+                    "name": "create_coupon",
+                    "access": "write"
+                },
+                {
+                    "name": "update_coupon",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_coupon",
+                    "access": "write"
+                },
+                {
+                    "name": "get_coupon_meta",
+                    "access": "read"
+                },
+                {
+                    "name": "set_coupon_meta",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_coupon_meta",
+                    "access": "write"
+                }
+            ]
         },
         {
             "slug": "taxes",
             "label": "Taxes",
             "description": "Tax rates by country and region, and the tax classes products are assigned to.",
-            "tools": 8
+            "tools": 8,
+            "tool_names": [
+                {
+                    "name": "get_tax_rates",
+                    "access": "read"
+                },
+                {
+                    "name": "get_tax_rate",
+                    "access": "read"
+                },
+                {
+                    "name": "create_tax_rate",
+                    "access": "write"
+                },
+                {
+                    "name": "update_tax_rate",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_tax_rate",
+                    "access": "write"
+                },
+                {
+                    "name": "get_tax_classes",
+                    "access": "read"
+                },
+                {
+                    "name": "create_tax_class",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_tax_class",
+                    "access": "write"
+                }
+            ]
         },
         {
             "slug": "data",
             "label": "Reference data",
             "description": "WooCommerce's own reference lists of countries, regions and currencies.",
-            "tools": 7
+            "tools": 7,
+            "tool_names": [
+                {
+                    "name": "get_countries",
+                    "access": "read"
+                },
+                {
+                    "name": "get_country",
+                    "access": "read"
+                },
+                {
+                    "name": "get_continents",
+                    "access": "read"
+                },
+                {
+                    "name": "get_continent",
+                    "access": "read"
+                },
+                {
+                    "name": "get_currencies",
+                    "access": "read"
+                },
+                {
+                    "name": "get_currency",
+                    "access": "read"
+                },
+                {
+                    "name": "get_current_currency",
+                    "access": "read"
+                }
+            ]
         },
         {
             "slug": "variations",
             "label": "Variations",
             "description": "The size, colour and other variants of a variable product, each with its own price and stock.",
-            "tools": 6
+            "tools": 6,
+            "tool_names": [
+                {
+                    "name": "get_product_variations",
+                    "access": "read"
+                },
+                {
+                    "name": "get_product_variation",
+                    "access": "read"
+                },
+                {
+                    "name": "create_product_variation",
+                    "access": "write"
+                },
+                {
+                    "name": "update_product_variation",
+                    "access": "write"
+                },
+                {
+                    "name": "batch_update_product_variations",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_product_variation",
+                    "access": "write"
+                }
+            ]
         },
         {
             "slug": "reviews",
             "label": "Reviews",
             "description": "Customer reviews and ratings, including reviewer names and email addresses.",
-            "tools": 5
+            "tools": 5,
+            "tool_names": [
+                {
+                    "name": "get_product_reviews",
+                    "access": "read"
+                },
+                {
+                    "name": "get_product_review",
+                    "access": "read"
+                },
+                {
+                    "name": "create_product_review",
+                    "access": "write"
+                },
+                {
+                    "name": "update_product_review",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_product_review",
+                    "access": "write"
+                }
+            ]
         },
         {
             "slug": "refunds",
             "label": "Refunds",
             "description": "Refunds against orders. Creating one moves money back to the customer.",
-            "tools": 4
+            "tools": 4,
+            "tool_names": [
+                {
+                    "name": "get_order_refunds",
+                    "access": "read"
+                },
+                {
+                    "name": "get_order_refund",
+                    "access": "read"
+                },
+                {
+                    "name": "create_order_refund",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_order_refund",
+                    "access": "write"
+                }
+            ]
         },
         {
             "slug": "settings",
             "label": "Store settings",
             "description": "Store configuration values, including currency, tax behaviour and checkout options.",
-            "tools": 4
+            "tools": 4,
+            "tool_names": [
+                {
+                    "name": "get_setting_groups",
+                    "access": "read"
+                },
+                {
+                    "name": "get_settings",
+                    "access": "read"
+                },
+                {
+                    "name": "get_setting",
+                    "access": "read"
+                },
+                {
+                    "name": "update_setting",
+                    "access": "write"
+                }
+            ]
         },
         {
             "slug": "system",
             "label": "System & maintenance",
             "description": "Environment report and WooCommerce's maintenance tools. The most dangerous group here.",
-            "tools": 4
+            "tools": 4,
+            "tool_names": [
+                {
+                    "name": "get_system_status",
+                    "access": "read"
+                },
+                {
+                    "name": "get_system_status_tools",
+                    "access": "read"
+                },
+                {
+                    "name": "get_system_status_tool",
+                    "access": "read"
+                },
+                {
+                    "name": "run_system_status_tool",
+                    "access": "write"
+                }
+            ]
         },
         {
             "slug": "webhooks",
             "label": "Webhooks",
             "description": "Where the store sends its order, product, customer and coupon events. An app can rename, pause or delete a webhook, never create one or change where it sends.",
-            "tools": 4
+            "tools": 4,
+            "tool_names": [
+                {
+                    "name": "get_webhooks",
+                    "access": "read"
+                },
+                {
+                    "name": "get_webhook",
+                    "access": "read"
+                },
+                {
+                    "name": "update_webhook",
+                    "access": "write"
+                },
+                {
+                    "name": "delete_webhook",
+                    "access": "write"
+                }
+            ]
         },
         {
             "slug": "customers",
             "label": "Customers",
             "description": "Registered customers and their addresses. Guest buyers appear under Orders.",
-            "tools": 3
+            "tools": 3,
+            "tool_names": [
+                {
+                    "name": "list_customers",
+                    "access": "read"
+                },
+                {
+                    "name": "get_customer",
+                    "access": "read"
+                },
+                {
+                    "name": "get_customer_meta",
+                    "access": "read"
+                }
+            ]
         },
         {
             "slug": "gateways",
             "label": "Payment gateways",
             "description": "Which payment methods exist and whether each is enabled. Credentials are never returned.",
-            "tools": 3
+            "tools": 3,
+            "tool_names": [
+                {
+                    "name": "get_payment_gateways",
+                    "access": "read"
+                },
+                {
+                    "name": "get_payment_gateway",
+                    "access": "read"
+                },
+                {
+                    "name": "update_payment_gateway",
+                    "access": "write"
+                }
+            ]
         },
         {
             "slug": "changes",
             "label": "Undo history",
             "description": "A record of the catalog, coupon, content, shipping and tax changes an app makes, and undoing them. Records keep what was changed, for 30 days.",
-            "tools": 2
+            "tools": 2,
+            "tool_names": [
+                {
+                    "name": "get_recent_changes",
+                    "access": "read"
+                },
+                {
+                    "name": "undo_change",
+                    "access": "write"
+                }
+            ]
         }
     ],
     "totals": {

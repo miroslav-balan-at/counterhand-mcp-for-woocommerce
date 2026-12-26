@@ -1,7 +1,7 @@
 <?php
 /**
  * Print the shipped tool surface as JSON: one row per group, with the label and
- * description the plugin itself uses.
+ * description the plugin itself uses, and its tool names with read or write access.
  *
  * The marketing site restated these counts by hand and had no way to notice when
  * a group was added. This makes the plugin the source and the site a reader.
@@ -20,9 +20,11 @@ const SURFACE_TEST = __DIR__ . '/../tests/Unit/Features/WooCommerceTools/Descrip
 const GROUP_ENUM   = __DIR__ . '/../src/Shared/Tool/ToolGroup.php';
 
 /**
- * @return array<string, int>
+ * Each group's tools in the order the contract lists them.
+ *
+ * @return array<string, list<array{name: string, access: string}>>
  */
-function counterhand_group_counts(): array {
+function counterhand_group_tools(): array {
 	$source = (string) file_get_contents( SURFACE_TEST );
 
 	if ( 1 !== preg_match( '/private const SHIPPED = \[(.*?)\n\t\];/s', $source, $block ) ) {
@@ -30,15 +32,18 @@ function counterhand_group_counts(): array {
 		exit( 1 );
 	}
 
-	preg_match_all( '/=>\s*\[\s*\'([a-z_]+)\',/', $block[1], $matches );
+	preg_match_all( '/\'([a-z_]+)\'\s*=>\s*\[\s*\'([a-z_]+)\',\s*\'[a-z_]+:(read|write)\'/', $block[1], $matches, PREG_SET_ORDER );
 
-	$counts = [];
+	$tools = [];
 
-	foreach ( $matches[1] as $group ) {
-		$counts[ $group ] = ( $counts[ $group ] ?? 0 ) + 1;
+	foreach ( $matches as $match ) {
+		$tools[ $match[2] ][] = [
+			'name'   => $match[1],
+			'access' => $match[3],
+		];
 	}
 
-	return $counts;
+	return $tools;
 }
 
 /**
@@ -86,7 +91,8 @@ function counterhand_case_slugs(): array {
 	return $slugs;
 }
 
-$counts = counterhand_group_counts();
+$tools  = counterhand_group_tools();
+$counts = array_map( 'count', $tools );
 $text   = counterhand_group_text();
 $slugs  = counterhand_case_slugs();
 
@@ -107,6 +113,7 @@ foreach ( $counts as $slug => $count ) {
 		'label'       => $text[ $case ]['label'],
 		'description' => $text[ $case ]['description'] ?? '',
 		'tools'       => $count,
+		'tool_names'  => $tools[ $slug ],
 	];
 }
 

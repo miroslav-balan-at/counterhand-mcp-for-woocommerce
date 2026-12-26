@@ -2,7 +2,7 @@
 
 The two most recent releases are also in `readme.txt`; everything older lives here.
 
-## Unreleased
+## 2.2.1
 
 * Fixed: the Connect apps steps for Claude and ChatGPT matched neither app any more. ChatGPT no longer needs Developer mode: a custom MCP server is added under Plugins, on Business, Enterprise and Edu plans, on the web. Claude adds one under Connectors with "+ Add" and "Add custom connector", and keeps Claude's own OAuth client, because the store does not offer dynamic client registration.
 

@@ -81,7 +81,7 @@ Off until you switch each on: WPML, Germanized and Germanized Pro, Contact Form 
 
 = How this differs from WooCommerce's built-in MCP =
 
-WooCommerce registers a handful of product and order abilities, which the separate MCP adapter plugin can offer to AI clients, signed in with an application password. Counterhand adds what a self-hosted store still lacks: OAuth 2.1 browser consent instead of copied keys, the whole WooCommerce and WordPress surface (coupons, customers, reports, shipping, tax, settings, posts and pages), permissions chosen per app with one-click revocation, confirmation-gated risky writes, an activity log, undo, and the in-admin chat. The two can run side by side.
+WooCommerce registers its own abilities, 46 in 11.4 from products to settings, and since 11.3 the separate MCP Adapter plugin offers them to AI clients signed in with an application password. That password can do everything its user can. Counterhand adds what a self-hosted store still lacks: OAuth 2.1 browser consent instead of copied passwords, permissions chosen per app and area with one-click revocation, confirmation for refunds, prices and other risky writes, preview and undo, an activity log, posts, pages and other plugins' data, and the in-admin chat. The two can run side by side.
 
 = Free, open source, sponsor-supported =
 

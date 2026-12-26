@@ -8,6 +8,7 @@ use Counterhand\Features\McpServer\ToolDispatcherInterface;
 use Counterhand\Features\Playground\Rewrites\Persistence\RewriteSchema;
 use Counterhand\Features\Settings\AdminScreen;
 use Counterhand\Features\Settings\ScreenBodyInterface;
+use Counterhand\Shared\DailyEvent;
 use Counterhand\Shared\FeatureInterface;
 
 defined( 'ABSPATH' ) || exit;
@@ -34,9 +35,7 @@ final readonly class RewritesFeature implements FeatureInterface, ScreenBodyInte
 		add_filter( ToolDispatcherInterface::SERVES_TOOLS_FILTER, [ $this, 'serves_tools_here' ] );
 		add_action( RewriteJobs::PURGE_HOOK, [ $this->jobs, 'purge' ] );
 
-		if ( ! wp_next_scheduled( RewriteJobs::PURGE_HOOK ) ) {
-			wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', RewriteJobs::PURGE_HOOK );
-		}
+		DailyEvent::keep_scheduled( RewriteJobs::PURGE_HOOK );
 	}
 
 	/**

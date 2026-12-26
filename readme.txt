@@ -5,7 +5,7 @@ Tags: woocommerce, mcp, woocommerce mcp, ai agent, claude
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.2.0
+Stable tag: 2.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -253,6 +253,9 @@ Yes. Each site of a network has its own connections, its own switch and its own 
 
 == Changelog ==
 
+= 2.2.1 =
+* Fixed: the Connect apps steps for Claude and ChatGPT matched neither app any more. ChatGPT adds a custom MCP server under Plugins (Business, Enterprise and Edu plans, on the web), without Developer mode; Claude adds one under Connectors with "Add custom connector" and keeps Claude's own OAuth client.
+
 = 2.2.0 =
 * New: batch_update_products, batch_update_product_variations and batch_update_order_statuses change up to 25 records in one call. Each item goes through the same checks, confirmation, preview and undo history as a single change, every item is checked before anything is saved, and one confirmation covers the whole list. In the chat, the approval card shows each item before and after.
 * New: a Webhooks area under Advanced, off by default and always recorded in Activity. An app can list, rename, pause, disable or (after asking) delete a webhook, never create one, resume one or change where it sends. Only the receiving service's domain is shown, never the full address or the secret.
@@ -261,19 +264,12 @@ Yes. Each site of a network has its own connections, its own switch and its own 
 * Changed: on the consent screen writes are no longer ticked in advance; the person ticks each one.
 * Changed: Yoast SEO 29.1 adds four read-only abilities (feature statuses, the SEO data optimization status, the site representation and a user's author schema), and the consent text names what they reach.
 
-= 2.1.4 =
-* Tested with WordPress 7.2.
-* Fixed: on WordPress 7.2 the old Other plugins address showed "The requested page does not exist." instead of opening Access › Other plugins.
-* Fixed: on a new store, switching AI access on could leave /mcp at "page not found" until the permalinks were saved again.
-* Changed: Yoast SEO 28.9 and 29.0 add SEO data for categories, archives and author archives, and WPForms 2.0.5 offers form editing unless its own write access was switched off. The consent text for both says what an app can then read and change; every change still asks first.
-* Changed: Overview's invitation to review the plugin also reaches people who use only the chat in wp-admin.
-
 Older releases are listed in CHANGELOG.md in the plugin's GitHub repository.
 
 == Upgrade Notice ==
 
+= 2.2.1 =
+The Connect apps steps match Claude's and ChatGPT's current screens.
+
 = 2.2.0 =
 Batch updates and a Webhooks area. Reconnect Claude and other apps to be offered the writes you switched on; writes are no longer ticked in advance on the consent screen.
-
-= 2.1.4 =
-Tested with WordPress 7.2, and the consent text names what Yoast SEO 29.0 and WPForms 2.0.5 newly offer.

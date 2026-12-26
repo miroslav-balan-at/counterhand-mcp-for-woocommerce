@@ -855,6 +855,16 @@ test.describe( 'WPML with the real plugins', () => {
 		expect( evaluate( `echo get_post_meta( ${ translated }, '_regular_price', true );` ) ).toBe( '77' );
 	} );
 
+	test( 'and one made in a batch, while the store clears its caches once at the end', async ( { browser, baseURL } ) => {
+		const { call } = await caller( browser, baseURL as string, [ 'products:read', 'products:write' ] );
+
+		const saved = ( await call( 'batch_update_products', { items: [ { id: original, regular_price: '79' }, { id: untranslated, regular_price: '80' } ], confirm: true } ) ).structuredContent;
+
+		expect( saved.succeeded ).toBe( 2 );
+		expect( evaluate( `echo get_post_meta( ${ translated }, '_regular_price', true );` ) ).toBe( '79' );
+		expect( evaluate( `echo get_post_meta( ${ untranslated }, '_regular_price', true );` ) ).toBe( '80' );
+	} );
+
 	test( 'so does one made through the REST fallback', async ( { browser, baseURL } ) => {
 		const page = await browser.newPage( { baseURL, storageState: adminStatePath } );
 		const { tokens } = await connect( page, baseURL as string, [ 'products:read', 'products:write' ] );

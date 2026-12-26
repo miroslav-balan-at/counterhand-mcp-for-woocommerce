@@ -59,6 +59,10 @@ test.describe( 'A batch is each item through the single-item tool', () => {
 		expect( preview.results[ 1 ].changes ).toEqual( [ { field: 'regular_price', before: '10', after: '13' } ] );
 		expect( products.map( price ), 'a preview saves nothing' ).toEqual( [ '10', '10' ] );
 
+		const spelled = ( await call( 'batch_update_products', { items, preview: 'true' } ) ).structuredContent;
+		expect( spelled.results[ 0 ].changes, 'a preview sent as text is still a preview' ).toEqual( [ { field: 'regular_price', before: '10', after: '12' } ] );
+		expect( products.map( price ), 'and saves nothing' ).toEqual( [ '10', '10' ] );
+
 		const saved = ( await call( 'batch_update_products', { items, confirm: true } ) ).structuredContent;
 		expect( saved.succeeded ).toBe( 2 );
 		expect( saved.results[ 0 ].record ).toEqual( { id: items[ 0 ].id, regular_price: '12' } );

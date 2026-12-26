@@ -2,7 +2,7 @@
 
 The two most recent releases are also in `readme.txt`; everything older lives here.
 
-## Unreleased
+## 2.2.0
 
 * Fixed: connecting Claude showed every write as "Not requested", even with the area's Can change switched on (#38). The 401 challenge named only the default read scopes, and MCP clients must ask for exactly what the challenge names, so no reconnect could fix it. The challenge now names what the store offers, as discovery does. An app connected before must connect again to be offered the writes.
 * Changed: on the consent screen a write is never ticked in advance, only the reads. Now that every write the store switched on is offered, ticking them all would let one click grant every change.

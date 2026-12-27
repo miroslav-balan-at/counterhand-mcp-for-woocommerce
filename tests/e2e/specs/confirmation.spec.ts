@@ -53,6 +53,8 @@ test.describe( 'A person decides what moves money or reaches a customer', () => 
 			[ 'update_product', { id: Number( product ), regular_price: '1' } ],
 			[ 'update_product', { id: Number( product ), sale_price: '1' } ],
 			[ 'update_product', { id: Number( product ), status: 'publish' } ],
+			[ 'update_product', { id: Number( product ), status: 'draft' } ],
+			[ 'batch_update_products', { items: [ { id: Number( product ), name: 'E2E batch' }, { id: Number( product ), status: 'private' } ] } ],
 			[ 'create_product', { name: 'E2E published', status: 'publish' } ],
 			[ 'create_product', { name: 'E2E published', status: 'future', date_created: '2030-01-01T00:00:00' } ],
 			[ 'create_product_variation', { product_id: Number( variable ), attributes: [ { name: 'Size', option: 'S' } ], regular_price: '5' } ],
@@ -69,6 +71,7 @@ test.describe( 'A person decides what moves money or reaches a customer', () => 
 		expect( price() ).toBe( '10' );
 		expect( wp( 'wc', 'shop_order', 'get', order, '--field=status', '--user=e2e-admin' ) ).toBe( 'processing' );
 		expect( named( 'E2E published' ), 'nothing was published' ).toEqual( [] );
+		expect( wp( 'post', 'get', product, '--field=post_status' ), 'nothing was taken off sale' ).toBe( 'publish' );
 		expect( variations(), 'no variation went on sale' ).toBe( '0' );
 	} );
 
@@ -77,7 +80,6 @@ test.describe( 'A person decides what moves money or reaches a customer', () => 
 
 		expect( ( await legacy( 'update_product', { id: Number( product ), name: 'E2E renamed' } ) ).result.isError ).toBeFalsy();
 		expect( ( await legacy( 'add_order_note', { order_id: Number( order ), note: 'For the team', customer_note: false } ) ).result.isError ).toBeFalsy();
-		expect( ( await legacy( 'update_product', { id: Number( product ), status: 'draft' } ) ).result.isError, 'taking it off sale' ).toBeFalsy();
 
 		const draft = ( await legacy( 'create_product', { name: 'E2E draft', regular_price: '3' } ) ).result;
 		expect( draft.isError, 'a draft is created at once' ).toBeFalsy();

@@ -145,8 +145,7 @@ final readonly class VariationDescriptors implements DescriptorProvider {
 				forced_params: GermanizedDescriptors::KEEP_AGE_CHECK,
 				confirm_when_sent: [ ...ProductDescriptors::CHANGES_WHAT_CUSTOMERS_PAY, 'status' ],
 				policy: new LegalDetailsPolicy(),
-				batch: new BatchDescriptor( ToolName::from( 'batch_update_product_variations' ), post_parameters: [ 'product_id', 'id' ] ),
-				confirm_unless: ProductDescriptors::OFF_SALE
+				batch: new BatchDescriptor( ToolName::from( 'batch_update_product_variations' ), post_parameters: [ 'product_id', 'id' ] )
 			),
 			new OperationDescriptor(
 				ToolName::from( 'delete_product_variation' ),

@@ -536,9 +536,9 @@ final class ShippedSurfaceTest extends TestCase {
 	}
 
 	/**
-	 * Publishing puts a product on sale, and a price on a new variation does the same, so
-	 * both ask a person. A default the pipeline fills in must ask nothing, or every
-	 * draft would.
+	 * Publishing puts a product on sale and unpublishing takes it off, and a price on a new
+	 * variation sells it at once, so all ask a person. Only a create may exempt a status: its
+	 * default reaches the gate as if sent, and every draft would ask.
 	 */
 	public function test_what_puts_a_product_on_sale_asks_first(): void {
 		$expected = [
@@ -565,6 +565,10 @@ final class ShippedSurfaceTest extends TestCase {
 				}
 
 				$this->assertNotContains( 'publish', $operation->confirm_unless['status'] ?? [], $operation->name->value );
+
+				if ( Operation::UpdateItem === $operation->operation ) {
+					$this->assertSame( [], $operation->confirm_unless, $operation->name->value . ' must ask for any status' );
+				}
 			}
 		}
 

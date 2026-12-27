@@ -16,7 +16,7 @@ WooCommerce MCP server and AI agent: run your store from Claude, ChatGPT, Copilo
 **A WooCommerce MCP server built for stores, not just posts:** connect Claude, ChatGPT, Copilot and other MCP apps to your WooCommerce store, or chat with it in wp-admin on Claude, GPT, Gemini, Grok, Mistral, DeepSeek or a local model. Ask what sold last week, find low stock, draft better product texts or look up an order. Each app gets only the areas you tick, anything risky waits for your Approve, and catalog and content changes can be undone.
 
 * **Approve, don't paste keys** — apps connect through a consent screen in your browser. You tick what each one may read and change, and take it back with one click.
-* **Changes wait for you** — anything that moves money or reaches a customer, such as a price change, publishing a product, a refund or a new coupon, runs only after you approve it. A price change shows the price before and after.
+* **Changes wait for you** — anything that moves money or reaches a customer, such as a price change, publishing or unpublishing a product, a refund or a new coupon, runs only after you approve it. A price change shows the price before and after.
 * **Free and self-hosted** — open source (GPL), no account, no service of ours in between. Store data reaches only the apps you connect and the AI model you choose.
 
 = Ask it things like =
@@ -37,7 +37,7 @@ Your store gets one MCP endpoint at `https://yourstore.com/mcp`, and apps connec
 * **You approve what each app may do** — the consent screen asks "Let this app work with your store?" and lists the requested permissions under plain headings (Catalog, Sales, Insights, Content, Store setup, Advanced, Other plugins) as checkboxes you can narrow before approving. Changing never implies reading, and Advanced and Other plugins stay folded and are never pre-ticked.
 * **Fail-closed security** — an area switched off for the store, or a permission the app was not granted, makes its tools invisible AND uncallable. A connection can never do more than the administrator who approved it; demoting or removing that user instantly disables it.
 * **Audience-bound, hashed tokens** — access tokens are bound to your store (RFC 8707) and stored as SHA-256 hashes. Constant-time verification, no authentication oracle, per-connection rate limiting. Apps that can refresh get one-hour access tokens and a rotating refresh token; a replayed refresh token revokes the connection.
-* **Safe defaults for writes** — products and posts are created as drafts for human review, and publishing a product asks you first; deletion moves to trash unless permanent deletion is explicitly requested.
+* **Safe defaults for writes** — products and posts are created as drafts for human review, and publishing or unpublishing a product asks you first; deletion moves to trash unless permanent deletion is explicitly requested.
 * **Confirmation for the dangerous few** — changing a store setting, enabling or disabling a payment gateway, or running a WooCommerce maintenance tool each require an explicit confirmation argument, so an assistant has to tell you what it is about to do and get your agreement first.
 * **Credentials stay out of reach** — settings named like an API key, secret, password or token are never writable through the API, payment gateway credentials are neither read nor written, and maintenance routines that cannot be undone (resetting user roles, deleting tax rates, dropping order tables, running the database migration) are refused outright.
 * **Custom fields are guarded** — WordPress's own private fields are hidden, and the keys that hold roles, capabilities and login sessions can be neither read nor written. Customer custom fields are read-only.
@@ -254,7 +254,7 @@ Yes. Each site of a network has its own connections, its own switch and its own 
 == Changelog ==
 
 = 2.2.2 =
-* Changed: publishing a product or variation, and setting the price of a new variation, now ask the person first. Drafts, texts and stock still ask nothing.
+* Changed: changing the status of a product or variation, publishing a new product and pricing a new variation now ask the person first. New drafts, texts and stock still ask nothing.
 * Fixed: some tool descriptions sent to AI apps read badly, such as "List product_categories", "Create a attribute term" and a sentence said twice on update_product. Tool names, arguments and results are unchanged.
 
 = 2.2.1 =
@@ -265,7 +265,7 @@ Older releases are listed in CHANGELOG.md in the plugin's GitHub repository.
 == Upgrade Notice ==
 
 = 2.2.2 =
-Publishing a product, or pricing a new variation, now asks you first. Clearer tool descriptions for AI apps.
+Publishing or unpublishing a product, or pricing a new variation, now asks you first. Clearer tool descriptions for AI apps.
 
 = 2.2.1 =
 The Connect apps steps match Claude's and ChatGPT's current screens.

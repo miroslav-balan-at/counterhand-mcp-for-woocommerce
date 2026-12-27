@@ -535,6 +535,45 @@ final class ShippedSurfaceTest extends TestCase {
 		$this->fail( 'create_product is no longer in the catalogue.' );
 	}
 
+	/**
+	 * Publishing puts a product on sale, and a price on a new variation does the same, so
+	 * both ask a person. A default the pipeline fills in must ask nothing, or every
+	 * draft would.
+	 */
+	public function test_what_puts_a_product_on_sale_asks_first(): void {
+		$expected = [
+			'create_product'           => 'status',
+			'update_product'           => 'status',
+			'update_product_variation' => 'status',
+			'create_product_variation' => 'regular_price',
+		];
+		$found    = [];
+
+		foreach ( $this->resources() as $resource ) {
+			foreach ( $resource->operations as $operation ) {
+				if ( ! array_key_exists( $operation->name->value, $expected ) ) {
+					continue;
+				}
+
+				$found[] = $operation->name->value;
+				$this->assertContains( $expected[ $operation->name->value ], $operation->confirm_when_sent, $operation->name->value );
+
+				foreach ( $operation->default_params as $field => $value ) {
+					if ( in_array( $field, $operation->confirm_when_sent, true ) ) {
+						$this->assertContains( $value, $operation->confirm_unless[ $field ] ?? [], $operation->name->value . ' would ask on every call' );
+					}
+				}
+
+				$this->assertNotContains( 'publish', $operation->confirm_unless['status'] ?? [], $operation->name->value );
+			}
+		}
+
+		sort( $found );
+		$names = array_keys( $expected );
+		sort( $names );
+		$this->assertSame( $names, $found );
+	}
+
 	public function test_the_tools_chat_keeps_at_hand_are_shipped(): void {
 		foreach ( \Counterhand\Features\Playground\AgentLoop::COMMON_TOOLS as $name ) {
 			self::assertArrayHasKey( $name, self::SHIPPED );

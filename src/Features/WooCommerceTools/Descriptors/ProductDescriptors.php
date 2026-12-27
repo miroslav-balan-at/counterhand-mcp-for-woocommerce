@@ -28,6 +28,12 @@ defined( 'ABSPATH' ) || exit;
  */
 final readonly class ProductDescriptors implements DescriptorProvider {
 
+	/** Sale dates, tax and Germanized's deposit, photovoltaic and differential taxation all change what customers pay. */
+	public const CHANGES_WHAT_CUSTOMERS_PAY = [ 'regular_price', 'sale_price', 'date_on_sale_from', 'date_on_sale_to', 'tax_status', 'tax_class', 'food', 'photovoltaic_system', 'differential_taxation' ];
+
+	/** A status that keeps a product or variation off sale: publishing one, or scheduling it, puts it on sale. */
+	public const OFF_SALE = [ 'status' => [ 'draft', 'pending', 'private' ] ];
+
 	/** Enough to pick a product out of a list and know whether it is sellable. */
 	private const LIST_FIELDS = [
 		'id',
@@ -162,14 +168,15 @@ final readonly class ProductDescriptors implements DescriptorProvider {
 				ToolName::from( 'create_product' ),
 				Operation::CreateItem,
 				new FieldProfile( self::CREATE_FIELDS, self::ITEM_FIELDS ),
-				'SAFETY: the product is created as a draft unless you set status explicitly — tell the user to review and publish it, or call update_product with status "publish". Prices are strings in the shop currency, e.g. "9.99". images takes URLs to sideload; the first becomes the featured image.',
+				'The product is created as a draft for the user to review; publishing it, here or later with update_product, needs their agreement. Prices are strings in the shop currency, e.g. "9.99". images takes URLs to sideload; the first becomes the featured image.',
 				null,
 				[],
 				// WooCommerce defaults a new product to publish. Nothing an
-				// agent creates should go on sale without a human seeing it
-				// first, and the agent can still say publish outright.
+				// agent creates should go on sale without a human seeing it.
 				[ 'status' => 'draft' ],
-				policy: new LegalDetailsPolicy()
+				policy: new LegalDetailsPolicy(),
+				confirm_when_sent: [ 'status' ],
+				confirm_unless: self::OFF_SALE
 			),
 			new OperationDescriptor(
 				ToolName::from( 'update_product' ),
@@ -177,10 +184,10 @@ final readonly class ProductDescriptors implements DescriptorProvider {
 				new FieldProfile( self::UPDATE_FIELDS, self::ITEM_FIELDS ),
 				'Use status "publish" to take a draft live. categories replaces the stored list rather than adding to it.',
 				forced_params: GermanizedDescriptors::KEEP_AGE_CHECK,
-				// Sale dates, tax and Germanized's deposit, photovoltaic and differential taxation all change what customers pay.
-				confirm_when_sent: [ 'regular_price', 'sale_price', 'date_on_sale_from', 'date_on_sale_to', 'tax_status', 'tax_class', 'food', 'photovoltaic_system', 'differential_taxation' ],
+				confirm_when_sent: [ ...self::CHANGES_WHAT_CUSTOMERS_PAY, 'status' ],
 				policy: new LegalDetailsPolicy(),
-				batch: new BatchDescriptor( ToolName::from( 'batch_update_products' ), post_parameters: [ 'id' ] )
+				batch: new BatchDescriptor( ToolName::from( 'batch_update_products' ), post_parameters: [ 'id' ] ),
+				confirm_unless: self::OFF_SALE
 			),
 			new OperationDescriptor(
 				ToolName::from( 'delete_product' ),

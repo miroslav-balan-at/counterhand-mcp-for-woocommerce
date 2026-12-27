@@ -4,6 +4,7 @@ The two most recent releases are also in `readme.txt`; everything older lives he
 
 ## 2.2.2
 
+* Changed: putting a product on sale now asks the person first. `create_product`, `update_product` and `update_product_variation` (and the batch tools) ask when they set a status other than draft, pending or private, so an app can no longer publish or schedule a product it created or unpublished. `create_product_variation` asks when it sets a price, tax or Germanized's price fields, as updating a variation already did, because WooCommerce publishes a new variation by default and a price makes it buyable at once. A draft, a rename, texts and stock still ask nothing.
 * Fixed: some tool descriptions an app is sent read badly: list tools named their resource by its key ("List product_categories"), "a" stood before a vowel ("Create a attribute term", "Set one custom field on a order"), and update_product and update_post said "Only the fields you pass are changed." twice. Tool names, arguments and results are unchanged.
 
 ## 2.2.1

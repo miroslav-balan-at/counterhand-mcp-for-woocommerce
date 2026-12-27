@@ -132,7 +132,10 @@ final readonly class VariationDescriptors implements DescriptorProvider {
 				Operation::CreateItem,
 				new FieldProfile( self::WRITABLE_FIELDS, self::ITEM_FIELDS ),
 				'attributes must name a combination the parent product actually offers, and each combination can exist only once.',
-				policy: new LegalDetailsPolicy()
+				policy: new LegalDetailsPolicy(),
+				// A new variation is published by default, so a price puts it on sale at once. Its status
+				// does not ask: without a price it cannot be bought.
+				confirm_when_sent: ProductDescriptors::CHANGES_WHAT_CUSTOMERS_PAY
 			),
 			new OperationDescriptor(
 				ToolName::from( 'update_product_variation' ),
@@ -140,10 +143,10 @@ final readonly class VariationDescriptors implements DescriptorProvider {
 				new FieldProfile( self::WRITABLE_FIELDS, self::ITEM_FIELDS ),
 				'This is where a variable product\'s price and stock are changed — setting them on the parent has no effect.',
 				forced_params: GermanizedDescriptors::KEEP_AGE_CHECK,
-				// Sale dates, tax and Germanized's deposit, photovoltaic and differential taxation all change what customers pay.
-				confirm_when_sent: [ 'regular_price', 'sale_price', 'date_on_sale_from', 'date_on_sale_to', 'tax_status', 'tax_class', 'food', 'photovoltaic_system', 'differential_taxation' ],
+				confirm_when_sent: [ ...ProductDescriptors::CHANGES_WHAT_CUSTOMERS_PAY, 'status' ],
 				policy: new LegalDetailsPolicy(),
-				batch: new BatchDescriptor( ToolName::from( 'batch_update_product_variations' ), post_parameters: [ 'product_id', 'id' ] )
+				batch: new BatchDescriptor( ToolName::from( 'batch_update_product_variations' ), post_parameters: [ 'product_id', 'id' ] ),
+				confirm_unless: ProductDescriptors::OFF_SALE
 			),
 			new OperationDescriptor(
 				ToolName::from( 'delete_product_variation' ),

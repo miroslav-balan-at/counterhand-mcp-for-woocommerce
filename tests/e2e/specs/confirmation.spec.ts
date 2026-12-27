@@ -8,29 +8,34 @@ const FORMS = { elicitation: {} };
 test.describe( 'A person decides what moves money or reaches a customer', () => {
 	let restore: () => void;
 	let product: string;
+	let variable: string;
 	let order: string;
 
 	test.beforeAll( () => {
-		restore = patchSettings( { products_read: true, products_write: true, orders_read: true, orders_write: true, coupons_read: true, coupons_write: true, refunds_read: true, refunds_write: true } );
+		restore = patchSettings( { products_read: true, products_write: true, orders_read: true, orders_write: true, coupons_read: true, coupons_write: true, refunds_read: true, refunds_write: true, variations_read: true, variations_write: true } );
 	} );
 
 	test.afterAll( () => restore() );
 
 	test.beforeEach( () => {
 		product = wp( 'wc', 'product', 'create', '--name=E2E gated', '--regular_price=10', '--status=publish', '--user=e2e-admin', '--porcelain' ).trim();
+		variable = wp( 'wc', 'product', 'create', '--name=E2E gated variable', '--type=variable', '--status=publish', '--attributes=[{"name":"Size","options":["S","M"],"variation":true}]', '--user=e2e-admin', '--porcelain' ).trim();
 		order = wp( 'wc', 'shop_order', 'create', '--status=processing', '--user=e2e-admin', '--porcelain' ).trim();
 	} );
 
 	test.afterEach( () => {
 		wp( 'post', 'delete', product, '--force' );
+		wp( 'wc', 'product', 'delete', variable, '--force=true', '--user=e2e-admin' );
 		wp( 'wc', 'shop_order', 'delete', order, '--force=true', '--user=e2e-admin' );
 	} );
 
 	const price = () => wp( 'post', 'meta', 'get', product, '_regular_price' );
+	const variations = () => wp( 'post', 'list', '--post_type=product_variation', `--post_parent=${ variable }`, '--post_status=any', '--format=count' );
+	const named = ( name: string ) => wp( 'post', 'list', '--post_type=product', `--title=${ name }`, '--post_status=any', '--field=ID' ).split( /\s+/ ).filter( Boolean );
 
 	async function caller( browser: Browser, baseURL: string ) {
 		const page = await browser.newPage( { baseURL, storageState: adminStatePath } );
-		const { tokens, discovery } = await connect( page, baseURL, [ 'products:read', 'products:write', 'orders:read', 'orders:write', 'coupons:read', 'coupons:write', 'refunds:read', 'refunds:write' ] );
+		const { tokens, discovery } = await connect( page, baseURL, [ 'products:read', 'products:write', 'orders:read', 'orders:write', 'coupons:read', 'coupons:write', 'refunds:read', 'refunds:write', 'variations:read', 'variations:write' ] );
 		await page.close();
 		const client = await anonymousContext( baseURL );
 
@@ -47,6 +52,10 @@ test.describe( 'A person decides what moves money or reaches a customer', () => 
 		for ( const [ name, args ] of [
 			[ 'update_product', { id: Number( product ), regular_price: '1' } ],
 			[ 'update_product', { id: Number( product ), sale_price: '1' } ],
+			[ 'update_product', { id: Number( product ), status: 'publish' } ],
+			[ 'create_product', { name: 'E2E published', status: 'publish' } ],
+			[ 'create_product', { name: 'E2E published', status: 'future', date_created: '2030-01-01T00:00:00' } ],
+			[ 'create_product_variation', { product_id: Number( variable ), attributes: [ { name: 'Size', option: 'S' } ], regular_price: '5' } ],
 			[ 'update_order_status', { id: Number( order ), status: 'completed' } ],
 			[ 'add_order_note', { order_id: Number( order ), note: 'Hello', customer_note: true } ],
 			[ 'create_order_refund', { order_id: Number( order ), amount: '1', api_refund: false } ],
@@ -59,6 +68,8 @@ test.describe( 'A person decides what moves money or reaches a customer', () => 
 
 		expect( price() ).toBe( '10' );
 		expect( wp( 'wc', 'shop_order', 'get', order, '--field=status', '--user=e2e-admin' ) ).toBe( 'processing' );
+		expect( named( 'E2E published' ), 'nothing was published' ).toEqual( [] );
+		expect( variations(), 'no variation went on sale' ).toBe( '0' );
 	} );
 
 	test( 'what is not risky asks nothing, on the same tools', async ( { browser, baseURL } ) => {
@@ -66,6 +77,16 @@ test.describe( 'A person decides what moves money or reaches a customer', () => 
 
 		expect( ( await legacy( 'update_product', { id: Number( product ), name: 'E2E renamed' } ) ).result.isError ).toBeFalsy();
 		expect( ( await legacy( 'add_order_note', { order_id: Number( order ), note: 'For the team', customer_note: false } ) ).result.isError ).toBeFalsy();
+		expect( ( await legacy( 'update_product', { id: Number( product ), status: 'draft' } ) ).result.isError, 'taking it off sale' ).toBeFalsy();
+
+		const draft = ( await legacy( 'create_product', { name: 'E2E draft', regular_price: '3' } ) ).result;
+		expect( draft.isError, 'a draft is created at once' ).toBeFalsy();
+		const drafts = named( 'E2E draft' );
+		expect( drafts.map( ( id ) => wp( 'post', 'get', id, '--field=post_status' ) ) ).toEqual( [ 'draft' ] );
+		drafts.forEach( ( id ) => wp( 'post', 'delete', id, '--force' ) );
+
+		expect( ( await legacy( 'create_product_variation', { product_id: Number( variable ), attributes: [ { name: 'Size', option: 'M' } ] } ) ).result.isError, 'a variation with no price cannot be bought' ).toBeFalsy();
+		expect( variations() ).toBe( '1' );
 		expect( ( await legacy( 'update_product', { id: Number( product ), regular_price: '11', confirm: true } ) ).result.isError ).toBeFalsy();
 		expect( price() ).toBe( '11' );
 	} );

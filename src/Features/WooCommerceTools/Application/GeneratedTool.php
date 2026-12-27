@@ -85,6 +85,10 @@ final readonly class GeneratedTool implements ToolInterface, ReversibleToolInter
 		return $this->operation->confirm_when_sent;
 	}
 
+	public function values_asking_nothing(): array {
+		return $this->operation->confirm_unless;
+	}
+
 	public function input_schema(): array {
 		$route = $this->route();
 

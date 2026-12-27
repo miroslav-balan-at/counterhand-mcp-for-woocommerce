@@ -309,7 +309,7 @@
                 {
                     "name": "create_product",
                     "access": "write",
-                    "description": "Create a product. SAFETY: the product is created as a draft unless you set status explicitly — tell the user to review and publish it, or call update_product with status \"publish\". Prices are strings in the shop currency, e.g. \"9.99\". images takes URLs to sideload; the first becomes the featured image."
+                    "description": "Create a product. The product is created as a draft for the user to review; publishing it, here or later with update_product, needs their agreement. Prices are strings in the shop currency, e.g. \"9.99\". images takes URLs to sideload; the first becomes the featured image."
                 },
                 {
                     "name": "update_product",
@@ -319,7 +319,7 @@
                 {
                     "name": "batch_update_products",
                     "access": "write",
-                    "description": "Runs update_product on up to 25 products in one call: each entry of items takes exactly the arguments update_product takes. Every item is checked first, and if any is invalid nothing is saved. Then each is saved on its own, so one the store refuses does not stop the others: the result lists every item with saved true or false, and its change_id where undo history is kept. When any item sends regular_price or sale_price or date_on_sale_from or date_on_sale_to or tax_status or tax_class or food or photovoltaic_system or differential_taxation, one confirmation covers the whole list: show the user every item before setting confirm."
+                    "description": "Runs update_product on up to 25 products in one call: each entry of items takes exactly the arguments update_product takes. Every item is checked first, and if any is invalid nothing is saved. Then each is saved on its own, so one the store refuses does not stop the others: the result lists every item with saved true or false, and its change_id where undo history is kept. When any item sends regular_price or sale_price or date_on_sale_from or date_on_sale_to or tax_status or tax_class or food or photovoltaic_system or differential_taxation or status other than draft, pending or private, one confirmation covers the whole list: show the user every item before setting confirm."
                 },
                 {
                     "name": "delete_product",
@@ -644,7 +644,7 @@
                 {
                     "name": "batch_update_product_variations",
                     "access": "write",
-                    "description": "Runs update_product_variation on up to 25 variations in one call: each entry of items takes exactly the arguments update_product_variation takes. Every item is checked first, and if any is invalid nothing is saved. Then each is saved on its own, so one the store refuses does not stop the others: the result lists every item with saved true or false, and its change_id where undo history is kept. When any item sends regular_price or sale_price or date_on_sale_from or date_on_sale_to or tax_status or tax_class or food or photovoltaic_system or differential_taxation, one confirmation covers the whole list: show the user every item before setting confirm."
+                    "description": "Runs update_product_variation on up to 25 variations in one call: each entry of items takes exactly the arguments update_product_variation takes. Every item is checked first, and if any is invalid nothing is saved. Then each is saved on its own, so one the store refuses does not stop the others: the result lists every item with saved true or false, and its change_id where undo history is kept. When any item sends regular_price or sale_price or date_on_sale_from or date_on_sale_to or tax_status or tax_class or food or photovoltaic_system or differential_taxation or status other than draft, pending or private, one confirmation covers the whole list: show the user every item before setting confirm."
                 },
                 {
                     "name": "delete_product_variation",

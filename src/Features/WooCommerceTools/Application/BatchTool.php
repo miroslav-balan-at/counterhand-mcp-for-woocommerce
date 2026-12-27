@@ -6,6 +6,7 @@ namespace Counterhand\Features\WooCommerceTools\Application;
 
 use Counterhand\Features\McpServer\BatchToolInterface;
 use Counterhand\Features\McpServer\ConditionalConfirmationInterface;
+use Counterhand\Features\McpServer\ConfirmationFields;
 use Counterhand\Features\Tokens\Domain\ScopeGroupInterface;
 use Counterhand\Features\Tokens\Domain\ScopeInterface;
 use Counterhand\Features\WooCommerceTools\Domain\BatchDescriptor;
@@ -71,7 +72,7 @@ final readonly class BatchTool implements ToolInterface, BatchToolInterface, Con
 			return '';
 		}
 
-		return sprintf( 'When any item sends %s, one confirmation covers the whole list: show the user every item before setting confirm.', implode( ' or ', $this->fields_needing_confirmation() ) );
+		return sprintf( 'When any item sends %s, one confirmation covers the whole list: show the user every item before setting confirm.', ConfirmationFields::describe( $this ) );
 	}
 
 	public function input_schema(): array {
@@ -101,6 +102,10 @@ final readonly class BatchTool implements ToolInterface, BatchToolInterface, Con
 
 	public function fields_needing_confirmation(): array {
 		return $this->item_tool instanceof ConditionalConfirmationInterface ? $this->item_tool->fields_needing_confirmation() : [];
+	}
+
+	public function values_asking_nothing(): array {
+		return $this->item_tool instanceof ConditionalConfirmationInterface ? $this->item_tool->values_asking_nothing() : [];
 	}
 
 	public function required_scope(): ScopeInterface {

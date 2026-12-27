@@ -32,6 +32,7 @@ final readonly class OperationDescriptor {
 	 * @param list<string>         $confirm_when_sent    Arguments that make one call need confirmation, on a tool most calls to which do not.
 	 * @param array<string, array<string, mixed>> $declared_arguments Argument name => JSON Schema, only for a route that publishes none. The one permitted copy of a schema: there is nothing live to derive from.
 	 * @param BatchDescriptor|null $batch                A second tool applying this one to several records per call.
+	 * @param array<string, list<string>> $confirm_unless Values of a confirm_when_sent argument that ask nothing.
 	 */
 	public function __construct(
 		public ToolName $name,
@@ -49,6 +50,7 @@ final readonly class OperationDescriptor {
 		public bool $undoable = true,
 		public array $confirm_when_sent = [],
 		public ?BatchDescriptor $batch = null,
+		public array $confirm_unless = [],
 	) {}
 
 	/**

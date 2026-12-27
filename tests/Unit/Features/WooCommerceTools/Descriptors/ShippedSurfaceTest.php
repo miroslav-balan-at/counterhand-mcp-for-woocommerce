@@ -535,6 +535,49 @@ final class ShippedSurfaceTest extends TestCase {
 		$this->fail( 'create_product is no longer in the catalogue.' );
 	}
 
+	/**
+	 * Publishing puts a product on sale and unpublishing takes it off, and a price on a new
+	 * variation sells it at once, so all ask a person. Only a create may exempt a status: its
+	 * default reaches the gate as if sent, and every draft would ask.
+	 */
+	public function test_what_puts_a_product_on_sale_asks_first(): void {
+		$expected = [
+			'create_product'           => 'status',
+			'update_product'           => 'status',
+			'update_product_variation' => 'status',
+			'create_product_variation' => 'regular_price',
+		];
+		$found    = [];
+
+		foreach ( $this->resources() as $resource ) {
+			foreach ( $resource->operations as $operation ) {
+				if ( ! array_key_exists( $operation->name->value, $expected ) ) {
+					continue;
+				}
+
+				$found[] = $operation->name->value;
+				$this->assertContains( $expected[ $operation->name->value ], $operation->confirm_when_sent, $operation->name->value );
+
+				foreach ( $operation->default_params as $field => $value ) {
+					if ( in_array( $field, $operation->confirm_when_sent, true ) ) {
+						$this->assertContains( $value, $operation->confirm_unless[ $field ] ?? [], $operation->name->value . ' would ask on every call' );
+					}
+				}
+
+				$this->assertNotContains( 'publish', $operation->confirm_unless['status'] ?? [], $operation->name->value );
+
+				if ( Operation::UpdateItem === $operation->operation ) {
+					$this->assertSame( [], $operation->confirm_unless, $operation->name->value . ' must ask for any status' );
+				}
+			}
+		}
+
+		sort( $found );
+		$names = array_keys( $expected );
+		sort( $names );
+		$this->assertSame( $names, $found );
+	}
+
 	public function test_the_tools_chat_keeps_at_hand_are_shipped(): void {
 		foreach ( \Counterhand\Features\Playground\AgentLoop::COMMON_TOOLS as $name ) {
 			self::assertArrayHasKey( $name, self::SHIPPED );

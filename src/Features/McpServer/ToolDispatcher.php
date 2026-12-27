@@ -133,7 +133,7 @@ final readonly class ToolDispatcher implements ToolDispatcherInterface {
 		if ( ! $tool->requires_confirmation() && $tool instanceof ConditionalConfirmationInterface && [] !== $tool->fields_needing_confirmation() ) {
 			$schema['properties'][ self::CONFIRM_ARGUMENT ] = [
 				'type'        => 'boolean',
-				'description' => sprintf( 'Must be true when sending %s. Set it only after telling the user what this will change and getting their agreement.', implode( ' or ', $tool->fields_needing_confirmation() ) ),
+				'description' => sprintf( 'Must be true when sending %s. Set it only after telling the user what this will change and getting their agreement.', ConfirmationFields::describe( $tool ) ),
 			];
 
 			return $schema;
@@ -561,13 +561,7 @@ final readonly class ToolDispatcher implements ToolDispatcherInterface {
 			return false;
 		}
 
-		foreach ( $tool->fields_needing_confirmation() as $field ) {
-			if ( array_key_exists( $field, $arguments ) && false !== $arguments[ $field ] ) {
-				return true;
-			}
-		}
-
-		return false;
+		return ConfirmationFields::asks( $tool, $arguments );
 	}
 
 	/**

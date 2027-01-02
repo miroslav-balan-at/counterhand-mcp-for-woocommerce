@@ -57,4 +57,13 @@ final class OriginPolicyTest extends TestCase {
 
 		$this->assertTrue( ( new OriginPolicy() )->allows( 'https://app.example.org' ) );
 	}
+
+	public function test_what_only_the_shop_may_call_takes_neither_loopback_nor_an_added_origin(): void {
+		$this->extra = [ 'https://app.example.org/' ];
+
+		$this->assertTrue( OriginPolicy::is_the_shop( 'https://shop.example.com' ) );
+		foreach ( [ 'http://localhost:6274', 'https://app.example.org', 'https://shop.example.com.evil.test', 'null', '' ] as $other ) {
+			$this->assertFalse( OriginPolicy::is_the_shop( $other ), $other );
+		}
+	}
 }

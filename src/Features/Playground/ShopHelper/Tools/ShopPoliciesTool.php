@@ -61,7 +61,7 @@ final readonly class ShopPoliciesTool extends ShopperTool {
 		$passages = [];
 		$length   = 0;
 
-		foreach ( self::paragraphs( $page->post_content ) as $number => $text ) {
+		foreach ( self::paragraphs_of( $page ) as $number => $text ) {
 			$length += mb_strlen( $text );
 			if ( $length > self::MAX_LENGTH ) {
 				break;
@@ -76,6 +76,24 @@ final readonly class ShopPoliciesTool extends ShopperTool {
 		];
 	}
 
+	public static function is_readable( string $key ): bool {
+		$page = self::published( $key );
+
+		return null !== $page && [] !== self::paragraphs_of( $page );
+	}
+
+	/**
+	 * Rendered, because a block can be hidden on the page. Shortcodes go with what they
+	 * enclose, which can be for members only.
+	 *
+	 * @return list<string>
+	 */
+	private static function paragraphs_of( \WP_Post $page ): array {
+		$content = strip_shortcodes( $page->post_content );
+
+		return ShopProducts::paragraphs( has_blocks( $content ) ? do_blocks( $content ) : wpautop( $content ) );
+	}
+
 	/** The page only if anyone could open it in the shop. */
 	public static function published( string $key ): ?\WP_Post {
 		$id = match ( $key ) {
@@ -88,30 +106,5 @@ final readonly class ShopPoliciesTool extends ShopperTool {
 		$page = $id > 0 ? get_post( $id ) : null;
 
 		return $page instanceof \WP_Post && 'page' === $page->post_type && 'publish' === $page->post_status && '' === $page->post_password ? $page : null;
-	}
-
-	/** @return list<string> */
-	private static function paragraphs( string $content ): array {
-		// Rendered, because a block can be hidden on the page. Shortcodes are dropped: what one prints is another plugin's.
-		$html   = strip_shortcodes( do_blocks( $content ) );
-		$marked = (string) preg_replace( [ '#<(?:li|tr)\b[^>]*>#i', '#</t[dh]>\s*<t[dh]\b[^>]*>#i', '#</(?:p|li|h[1-6]|tr|blockquote|div)>|<br\s*/?>#i' ], [ "\n• ", ' | ', "\n" ], $html );
-
-		$paragraphs = [];
-
-		foreach ( array_map( 'trim', explode( "\n", ShopProducts::plain( $marked ) ) ) as $line ) {
-			if ( '' === trim( $line, '• ' ) ) {
-				continue;
-			}
-
-			// A list item alone can say the opposite of its list: "Opened cosmetics" without "You cannot return:".
-			if ( str_starts_with( $line, '•' ) && [] !== $paragraphs ) {
-				$paragraphs[] = array_pop( $paragraphs ) . "\n" . $line;
-				continue;
-			}
-
-			$paragraphs[] = $line;
-		}
-
-		return $paragraphs;
 	}
 }

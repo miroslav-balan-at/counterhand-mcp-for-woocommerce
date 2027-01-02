@@ -40,6 +40,8 @@ namespace {
 
 		public function using_max_tokens( int $max_tokens ): self {}
 
+		public function using_request_options( \WordPress\AiClient\Providers\Http\DTO\RequestOptions $options ): self {}
+
 		/** @param string ...$models */
 		public function using_model_preference( ...$models ): self {}
 
@@ -149,6 +151,17 @@ namespace WordPress\AiClient {
 	}
 }
 
+namespace WordPress\AiClient\Providers\Http\DTO {
+
+	class RequestOptions {
+
+		public const KEY_TIMEOUT = 'timeout';
+
+		/** @param array<string, mixed> $array */
+		public static function fromArray( array $array ): self {}
+	}
+}
+
 namespace WordPress\AiClient\Results\DTO {
 
 	class TokenUsage {
@@ -156,6 +169,8 @@ namespace WordPress\AiClient\Results\DTO {
 		public function getPromptTokens(): int {}
 
 		public function getCompletionTokens(): int {}
+
+		public function getTotalTokens(): int {}
 	}
 
 	class GenerativeAiResult {

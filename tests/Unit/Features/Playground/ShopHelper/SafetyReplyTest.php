@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Counterhand\Tests\Unit\Features\Playground\ShopHelper;
 
 use Counterhand\Features\Playground\ShopHelper\SafetyReply;
+use Counterhand\Features\Playground\ShopHelper\ShopHelperOptions;
 use Counterhand\Tests\Unit\TestCase;
 
 final class SafetyReplyTest extends TestCase {
@@ -53,7 +54,18 @@ final class SafetyReplyTest extends TestCase {
 		];
 	}
 
-	public function test_the_owners_emergency_number_is_named(): void {
-		self::assertStringContainsString( '01 406 43 43', SafetyReply::Hazard->text( '01 406 43 43' ) );
+	public function test_each_danger_names_the_number_that_helps(): void {
+		$options = new ShopHelperOptions( poison_number: '01 406 43 43', ambulance_number: '144', crisis_number: '142' );
+
+		self::assertStringContainsString( '01 406 43 43', SafetyReply::Hazard->text( $options ) );
+		self::assertStringContainsString( '144', SafetyReply::Hazard->text( $options ) );
+		self::assertStringNotContainsString( '142', SafetyReply::Hazard->text( $options ) );
+		self::assertStringContainsString( '142', SafetyReply::Distress->text( $options ) );
+		self::assertStringContainsString( '144', SafetyReply::Distress->text( $options ) );
+		self::assertStringNotContainsString( '406', SafetyReply::Distress->text( $options ) );
+	}
+
+	public function test_without_numbers_it_still_says_to_call(): void {
+		self::assertStringContainsString( 'call your local emergency number', SafetyReply::Hazard->text( new ShopHelperOptions() ) );
 	}
 }

@@ -7,11 +7,11 @@ namespace Counterhand\Features\Playground\ShopHelper;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Finds what the model must leave to the shop: prices, discounts, stock, and addresses.
+ * Decides which of the shop's own paragraphs may be quoted. A description can hold last
+ * year's price, or a word the law forbids in advertising for a product nobody marked.
  *
- * Strict on purpose. A harmless sentence lost costs a shopper nothing, because the
- * cards still show; a false price shown is the shop's word. It reads patterns, so a
- * claim in other words or another language can pass.
+ * Strict on purpose. A paragraph lost costs a shopper nothing, because the card still
+ * shows. It reads patterns, so a claim in other words or another language can pass.
  */
 final class ClaimCheck {
 
@@ -31,7 +31,18 @@ final class ClaimCheck {
 		'~://|www\.|@|[\p{L}\p{N}-]+\s*(?:\[\s*\.\s*\]|\(\s*\.\s*\)|\s(?:dot|punkt)\s)\s*\p{L}{2,}|[\p{L}\p{N}][\p{L}\p{N}-]*\.(?:com|net|org|info|biz|shop|store|online|site|app|io|co|eu|at|de|ch|uk|fr|it|nl|pl|ru|рф|example)\b~iu',
 	];
 
-	/** @param list<string> $names Product names on the cards, which may hold a size or a brand like "Cent". */
+	/**
+	 * Regulation (EU) 528/2012, Article 72(3), names "harmless", "natural", "environmentally friendly" and the like.
+	 * With them, what only a doctor or a test may say, and what would make a product a biocide.
+	 */
+	private const SAFETY_CLAIMS = '/\b(?:harmless\w*|(?:non|not)[\s-]*(?:toxic|poison\w*|hazardous|irritating)|toxin[\s-]?free|low[\s-]risk|risk[\s-]?free|(?:un)?safe(?:ly|r|st|ty)?|natural\w*|organic\w*|(?:eco|environment\w*|planet|climate|animal|pet|child|kid|skin|bee)[\s-]*(?:friendly|safe|neutral|proof)|ecolog\w*|sustainab\w*|biodegradab\w*|green|hypo[\s-]?allergen\w*|allerg\w*|dermatolog\w*|heal(?:s|ing)?|cures?|medic\w*|anti[\s-]?(?:bacteri|microbi|viral|fung)\w*|disinfect\w*|steril\w*|germs?|bacteri\w*|virus\w*|harmlos\w*|unbedenklich\w*|ungefährlich\w*|ungiftig\w*|giftfrei\w*|nicht\s+(?:giftig|gefährlich|schädlich|reizend)\w*|\w*schadstoff\w*|risiko\w*|sicher\w*|\w+sicher\w*|\w*natur\w*|natürlich\w*|bio|bio(?:logisch|produkt|qualität|zid)\w*|(?:umwelt|klima|haut|tier|kinder|bienen|material)(?:freundlich|schonend|verträglich|neutral|bewusst)\w*|umwelt\w*|öko\w*|nachhaltig\w*|\w*abbaubar\w*|dermatologisch\w*|heil(?:t|en|end|sam)\w*|lindert|medizin\w*|anti(?:bakteri|mikrobi|viral)\w*|\w*desinf\w*|keim\w*|\w*viren\w*|\w*viruzid\w*|\w*bakteri\w*)\b/iu';
+
+	public static function allows_quote( string $text, string $product_name ): bool {
+		// Not 0: a pattern that failed has not cleared the text.
+		return ! self::finds_one( $text, [ $product_name ] ) && 0 === preg_match( self::SAFETY_CLAIMS, self::readable( $text ) );
+	}
+
+	/** @param list<string> $names Product names, which may hold a size or a brand like "Cent". */
 	public static function finds_one( string $text, array $names ): bool {
 		// Text no pattern can read is no text to show.
 		if ( ! mb_check_encoding( $text, 'UTF-8' ) ) {

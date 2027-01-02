@@ -93,7 +93,7 @@ final readonly class AnthropicProvider extends HttpProvider {
 					'anthropic-version' => self::API_VERSION,
 				],
 				'body'    => (string) wp_json_encode( $body ),
-				'timeout' => 120,
+				'timeout' => $config->timeout ?? self::DEFAULT_TIMEOUT,
 			]
 		);
 

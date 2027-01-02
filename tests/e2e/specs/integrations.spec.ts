@@ -1192,6 +1192,123 @@ test.describe( 'WPML with the real plugins', () => {
 		expect( text ).toContain( 'translation into de' );
 	} );
 
+	/* Two ways a shop can put its language in an address. Both reach the widget's route differently. */
+	for ( const [ format, negotiation ] of [ [ 'folders', 1 ], [ 'a parameter', 3 ] ] as const ) {
+		test( `the shop helper treats a translated product as hazardous as the original, with languages in ${ format }`, async ( { browser, baseURL } ) => {
+			test.setTimeout( 120_000 );
+			// Every spec is the same visitor, who has only so many messages an hour.
+			evaluate( `global $wpdb; Counterhand\\Features\\Playground\\ShopHelper\\Persistence\\SpendSchema::maybe_upgrade(); $wpdb->query( "DELETE FROM {$wpdb->prefix}counterhand_shop_helper_spend" );` );
+			const before = evaluate( `global $sitepress; echo (int) $sitepress->get_setting( 'language_negotiation_type' ); $sitepress->set_setting( 'language_negotiation_type', ${ negotiation } ); $sitepress->save_settings(); flush_rewrite_rules();` );
+			const made = JSON.parse( evaluate( `
+				global $sitepress;
+				$category = static function ( string $name, string $lang, $trid = null, int $parent = 0 ) use ( $sitepress ) {
+					$sitepress->switch_lang( $lang );
+					$term = wp_insert_term( $name . ' ' . wp_rand(), 'product_cat', [ 'parent' => $parent ] );
+					$sitepress->set_element_language_details( $term['term_taxonomy_id'], 'tax_product_cat', $trid, $lang, null === $trid ? null : 'en' );
+					return [ $term['term_id'], $sitepress->get_element_trid( $term['term_taxonomy_id'], 'tax_product_cat' ) ];
+				};
+				$product = static function ( string $name, string $lang, int $category, $trid = null ) use ( $sitepress ) {
+					$sitepress->switch_lang( $lang );
+					$product = new WC_Product_Simple();
+					$product->set_name( $name );
+					$product->set_regular_price( '20' );
+					$product->set_description( 'Suits tiles and stone.' );
+					$id = $product->save();
+					$sitepress->set_element_language_details( $id, 'post_product', $trid, $lang, null === $trid ? null : 'en' );
+					wp_set_object_terms( $id, [ $category ], 'product_cat' );
+					return $id;
+				};
+				[ $parent, $parent_trid ] = $category( 'E2E WPML Cleaners', 'en' );
+				[ $child, $child_trid ]   = $category( 'E2E WPML Acids', 'en', null, $parent );
+				[ $plain, $plain_trid ]   = $category( 'E2E WPML Brooms', 'en' );
+				[ $parent_de ]            = $category( 'E2E WPML Reiniger', 'de', $parent_trid );
+				[ $child_de ]             = $category( 'E2E WPML Saeuren', 'de', $child_trid, $parent_de );
+				[ $plain_de ]             = $category( 'E2E WPML Besen', 'de', $plain_trid );
+				$acid  = $product( 'E2E WPML Acid', 'en', $child );
+				$broom = $product( 'E2E WPML Broom', 'en', $plain );
+				$made  = [
+					'parent' => $parent, 'parent_de' => $parent_de, 'child' => $child, 'child_de' => $child_de, 'plain' => $plain, 'plain_de' => $plain_de,
+					'acid'     => $acid,
+					'acid_de'  => $product( 'E2E WPML Saeure', 'de', $child_de, $sitepress->get_element_trid( $acid, 'post_product' ) ),
+					'broom'    => $broom,
+					'broom_de' => $product( 'E2E WPML Feger', 'de', $plain_de, $sitepress->get_element_trid( $broom, 'post_product' ) ),
+				];
+				$sitepress->switch_lang( 'en' );
+				echo wp_json_encode( $made );
+			` ) ) as Record< string, number >;
+			const restoreChat = patchOption( 'counterhand_chat', { provider: 'e2e-scripted', model: 'e2e-model' } );
+			const helper = ( marked: number[] ) => patchOption( 'counterhand_shop_helper', { is_public: true, daily_messages: 200, daily_tokens: 500000, contact_url: 'http://localhost/contact', hazard_answer: 'some', hazardous_categories: marked, biocide_categories: [], hazard_notes: {} } );
+			let restoreHelper = helper( [ made.parent ] );
+			const visitor = await browser.newContext( { baseURL, storageState: { cookies: [], origins: [] } } );
+			const home = { en: '/', de: 1 === negotiation ? '/de/' : '/?lang=de' };
+
+			const ask = async ( language: 'en' | 'de', search: string, id: number ) => {
+				const page = await visitor.newPage();
+				await page.goto( home[ language ] );
+				await page.locator( '#counterhand-shop-helper-open' ).click();
+				const reply = page.waitForResponse( /shop-helper\/ask/ );
+				await page.locator( '#counterhand-shop-helper-message' ).fill( `call get_product {"id":${ id }} say [[product:${ id }]] [[quote:${ id }-1]]` );
+				await page.locator( '.counterhand-shop-helper__form button' ).click();
+				const card = ( await ( await reply ).json() ).products[ 0 ];
+				const found = page.waitForResponse( /shop-helper\/ask/ );
+				await page.locator( '#counterhand-shop-helper-message' ).fill( `call search_products {"search":"${ search }"} say [[product:${ id }]]` );
+				await page.locator( '.counterhand-shop-helper__form button' ).click();
+				const searched = ( await ( await found ).json() ).products[ 0 ];
+				await page.close();
+
+				return [ card, searched ];
+			};
+
+			try {
+				// Marked by either of its two ids, seen from either language.
+				for ( const marked of [ made.parent, made.parent_de ] ) {
+					restoreHelper();
+					restoreHelper = helper( [ marked ] );
+					for ( const [ language, search, id ] of [ [ 'en', 'WPML Acid', made.acid ], [ 'de', 'WPML Saeure', made.acid_de ] ] as const ) {
+						for ( const card of await ask( language, search, id ) ) {
+							expect( card, `${ language }, marked ${ marked }` ).toMatchObject( { price: '', quote: '', image: '', stock: '' } );
+							expect( card.caution ).not.toBe( '' );
+						}
+					}
+				}
+
+				// Without these showing, the blanks above would prove nothing.
+				for ( const [ language, search, id ] of [ [ 'en', 'WPML Broom', made.broom ], [ 'de', 'WPML Feger', made.broom_de ] ] as const ) {
+					const [ card, searched ] = await ask( language, search, id );
+					expect( card.quote ).toBe( 'Suits tiles and stone.' );
+					expect( card.caution ).toBe( '' );
+					expect( searched.price ).toContain( '20' );
+				}
+
+				// The owner sees the same mark in both languages, and saving in one keeps it.
+				const admin = await browser.newPage( { baseURL, storageState: adminStatePath } );
+				for ( const [ language, name ] of [ [ 'de', /E2E WPML Reiniger/ ], [ 'en', /E2E WPML Cleaners/ ] ] as const ) {
+					await admin.goto( `/wp-admin/admin.php?page=counterhand-mcp-shop-helper&lang=${ language }` );
+					await expect( admin.locator( '#counterhand_shop_helper_hazard_answer' ) ).toHaveValue( 'some' );
+					await expect( admin.locator( 'fieldset.counterhand-field' ).first().getByLabel( name ) ).toBeChecked();
+					await admin.locator( '[name="action"][value="counterhand_shop_helper_save"]' ).locator( 'xpath=ancestor::form' ).locator( 'button[type="submit"]' ).click();
+				}
+				await admin.close();
+				expect( JSON.parse( wp( 'option', 'get', 'counterhand_shop_helper', '--format=json' ) ).hazardous_categories ).toEqual( [ made.parent ] );
+				const [ after ] = await ask( 'de', 'WPML Saeure', made.acid_de );
+				expect( after.price, 'after saving in both languages' ).toBe( '' );
+			} finally {
+				await visitor.close();
+				restoreHelper();
+				restoreChat();
+				// By id and in every language: WPML hides the other language's from a search.
+				evaluate( `
+					global $sitepress;
+					$sitepress->switch_lang( 'all' );
+					foreach ( ${ JSON.stringify( [ made.acid, made.acid_de, made.broom, made.broom_de ] ) } as $id ) { wp_delete_post( $id, true ); }
+					add_filter( 'wpml_disable_term_adjust_id', '__return_true' );
+					foreach ( ${ JSON.stringify( [ made.child, made.child_de, made.parent, made.parent_de, made.plain, made.plain_de ] ) } as $id ) { wp_delete_term( $id, 'product_cat' ); }
+				` );
+				evaluate( `global $sitepress; $sitepress->set_setting( 'language_negotiation_type', ${ Number( before ) || 1 } ); $sitepress->save_settings(); flush_rewrite_rules();` );
+			}
+		} );
+	}
+
 	test( 'a WPML grant reaches nothing else', async ( { browser, baseURL } ) => {
 		const { names } = await caller( browser, baseURL as string, [ READ, WRITE ] );
 		const offered = await names();

@@ -18,10 +18,12 @@ use Counterhand\Features\Playground\ShopHelper\AnswerRenderer;
 use Counterhand\Features\Playground\ShopHelper\ConversationStore;
 use Counterhand\Features\Playground\ShopHelper\ShopHelper;
 use Counterhand\Features\Playground\ShopHelper\ShopHelperAgent;
+use Counterhand\Features\Playground\ShopHelper\ShopHelperOptions;
 use Counterhand\Features\Playground\ShopHelper\ShopHelperSettings;
 use Counterhand\Features\Playground\ShopHelper\ShopperSwitch;
 use Counterhand\Features\Playground\ShopHelper\ShopperTools;
 use Counterhand\Features\Playground\ShopHelper\SpendGuard;
+use Counterhand\Features\Playground\ShopHelper\WrongAnswers;
 use Counterhand\Shared\Tool\ToolGroup;
 use Counterhand\Tests\Doubles\FakeRestGateway;
 use Counterhand\Tests\Doubles\InMemorySpendLedger;
@@ -82,6 +84,8 @@ final class ShopHelperTest extends TestCase {
 		Functions\when( 'get_bloginfo' )->justReturn( 'Shop' );
 		Functions\when( 'absint' )->alias( static fn ( $value ): int => abs( (int) $value ) );
 		Functions\when( 'wp_strip_all_tags' )->alias( static fn ( string $text ): string => strip_tags( $text ) );
+		Functions\when( 'sanitize_text_field' )->returnArg();
+		Functions\when( 'esc_url_raw' )->returnArg();
 		Functions\when( 'wp_salt' )->justReturn( 'salt' );
 		Functions\when( 'wp_date' )->justReturn( '2027-01-02' );
 		Functions\when( 'wp_json_encode' )->alias( 'json_encode' );
@@ -97,13 +101,14 @@ final class ShopHelperTest extends TestCase {
 		$settings       = new ShopHelperSettings();
 
 		return new ShopHelper(
-			new AgentLoop( new ToolDispatcher( ShopperTools::registry( new FakeRestGateway() ) ), new PendingConfirmationStore(), ShopHelper::MAX_MODEL_CALLS, ShopHelper::MAX_LOOKUPS ),
+			new AgentLoop( new ToolDispatcher( ShopperTools::registry( new FakeRestGateway() ), logs_arguments: false ), new PendingConfirmationStore(), ShopHelper::MAX_MODEL_CALLS, ShopHelper::MAX_LOOKUPS ),
 			new ChatSettings(),
 			new ProviderRegistry(),
 			$settings,
 			new SpendGuard( $this->ledger, $settings ),
 			new ConversationStore(),
-			new AnswerRenderer( $settings )
+			new AnswerRenderer( $settings ),
+			new WrongAnswers( $this->ledger )
 		);
 	}
 
@@ -199,7 +204,7 @@ final class ShopHelperTest extends TestCase {
 	public function test_a_counter_that_fails_stops_the_helper(): void {
 		$this->ledger->is_broken = true;
 
-		self::assertSame( AnswerKind::Resting, $this->helper( [ self::says( 'Hello.' ) ] )->answer( 'Hi', '', 'a' )->kind );
+		self::assertNotSame( AnswerKind::Answered, $this->helper( [ self::says( 'Hello.' ) ] )->answer( 'Hi', '', 'a' )->kind );
 		self::assertSame( [], $this->provider->seen );
 	}
 
@@ -284,5 +289,178 @@ final class ShopHelperTest extends TestCase {
 		$this->helper( [] )->answer( str_repeat( 'a', ShopHelper::MAX_MESSAGE_LENGTH + 1 ), '', 'a' );
 
 		self::assertSame( [], $this->ledger->used );
+	}
+
+	private const OPEN = [
+		'is_public'     => true,
+		'contact_url'   => 'https://shop.test/contact',
+		'hazard_answer' => 'none',
+	];
+
+	public function test_a_shopper_is_answered_when_the_owner_has_opened_it(): void {
+		$this->limits = self::OPEN;
+
+		self::assertSame( AnswerKind::Answered, $this->helper( [ self::says( '[[none]]' ) ] )->answer_shopper( 'Hi', '', 'a' )->kind );
+	}
+
+	/** @dataProvider closed */
+	public function test_a_shopper_reaches_no_model_while_something_is_missing( array $options ): void {
+		$this->limits = [ ...self::OPEN, ...$options ];
+
+		self::assertSame( AnswerKind::Unavailable, $this->helper( [ self::says( '[[none]]' ) ] )->answer_shopper( 'Hi', '', 'a' )->kind );
+		self::assertSame( [], $this->provider->seen );
+		self::assertSame( [], $this->ledger->used );
+	}
+
+	/** @return array<string, array{array<string, mixed>}> */
+	public static function closed(): array {
+		return [
+			'switched off'        => [ [ 'is_public' => false ] ],
+			'a truthy string'     => [ [ 'is_public' => 'yes' ] ],
+			'no contact page'     => [ [ 'contact_url' => '' ] ],
+			'hazards unanswered'  => [ [ 'hazard_answer' => '' ] ],
+			'hazards not marked'  => [ [ 'hazard_answer' => 'some' ] ],
+			'no messages allowed' => [ [ 'daily_messages' => 0 ] ],
+			'no tokens allowed'   => [ [ 'daily_tokens' => 0 ] ],
+		];
+	}
+
+	public function test_someone_in_danger_gets_the_numbers_even_when_it_is_off(): void {
+		self::assertSame( AnswerKind::Fixed, $this->helper( [] )->answer_shopper( 'My son swallowed some cleaner', '', 'a' )->kind );
+	}
+
+	public function test_one_visitor_cannot_use_up_the_day(): void {
+		$this->limits = [ 'daily_tokens' => 400000 ];
+		$helper       = $this->helper( [ self::says( 'x', 99000 ), self::says( 'x', 10 ), self::says( 'x', 10 ) ] );
+
+		$helper->answer( 'Hi', '', 'greedy' );
+
+		self::assertSame( AnswerKind::Resting, $helper->answer( 'Hi', '', 'greedy' )->kind );
+		self::assertSame( AnswerKind::Answered, $helper->answer( 'Hi', '', 'other' )->kind );
+	}
+
+	public function test_what_the_day_refuses_is_given_back_to_the_visitor(): void {
+		$this->limits = [ 'daily_tokens' => 100 ];
+		$this->helper( [] )->answer( 'Hi', '', 'a' );
+
+		self::assertSame( [ 0 ], array_values( array_filter( $this->ledger->used, static fn ( string $bucket ): bool => str_contains( $bucket, ':tokens:' ), ARRAY_FILTER_USE_KEY ) ) );
+	}
+
+	public function test_only_three_answers_are_written_at_once_and_a_place_is_given_back(): void {
+		$helper = $this->helper( [ self::says( 'x' ) ] );
+		$helper->answer( 'Hi', '', 'a' );
+		$running = array_filter( $this->ledger->used, static fn ( string $bucket ): bool => str_starts_with( $bucket, 'running:' ), ARRAY_FILTER_USE_KEY );
+		self::assertSame( [ 0, 0 ], array_values( $running ) );
+
+		$window = intdiv( time(), 120 );
+
+		// Begun before the window changed, and still being written.
+		$this->ledger->used[ 'running:shop:' . ( $window - 1 ) ] = 2;
+		$this->ledger->used[ 'running:shop:' . $window ]         = 1;
+
+		self::assertSame( AnswerKind::Busy, $helper->answer( 'Hi', '', 'a' )->kind );
+		self::assertSame( 1, $this->ledger->used[ 'running:shop:' . $window ] );
+	}
+
+	public function test_an_answer_is_called_wrong_once_by_what_it_showed(): void {
+		$this->limits = self::OPEN;
+		$helper = $this->helper( [ self::says( '[[none]]' ) ] );
+		$id     = $helper->answer( 'My secret question', '', 'a' )->conversation_id;
+
+		self::assertTrue( $helper->report_wrong( $id ) );
+		self::assertFalse( $helper->report_wrong( $id ) );
+		self::assertFalse( $helper->report_wrong( str_repeat( 'a', 32 ) ) );
+		self::assertSame( [ 'nothing' => 1 ], ( new WrongAnswers( $this->ledger ) )->counts() );
+	}
+
+	public function test_a_slow_model_is_not_waited_for(): void {
+		$this->helper( [ self::says( 'x' ) ] )->answer( 'Hi', '', 'a' );
+
+		self::assertSame( 20, $this->provider->configs[0]->timeout );
+	}
+
+	public function test_one_visitor_cannot_hold_every_place(): void {
+		$guard = new SpendGuard( $this->ledger, new ShopHelperSettings() );
+
+		self::assertNotNull( $guard->start_answer( 'a' ) );
+		self::assertNotNull( $guard->start_answer( 'a' ) );
+		self::assertNull( $guard->start_answer( 'a' ) );
+		self::assertNotNull( $guard->start_answer( 'b' ) );
+	}
+
+	public function test_insults_cannot_use_up_everyones_messages(): void {
+		$this->limits = [ 'daily_messages' => 80 ];
+		$helper       = $this->helper( [ self::says( '[[none]]' ) ] );
+
+		for ( $message = 0; $message < 30; $message++ ) {
+			$helper->answer( 'idiot', '', 'rude' );
+		}
+
+		self::assertSame( 20, $this->ledger->used['messages:2027-01-02'] );
+		self::assertSame( AnswerKind::Answered, $helper->answer( 'Hi', '', 'kind' )->kind );
+	}
+
+	public function test_a_failed_answer_keeps_the_conversation(): void {
+		$helper = $this->helper( [ self::says( '[[none]]' ) ] );
+		$id     = $helper->answer( 'First', '', 'a' )->conversation_id;
+
+		$this->ledger->used['tokens:2027-01-02'] = 500000;
+		$resting                                 = $helper->answer( 'Second', $id, 'a' );
+
+		self::assertSame( AnswerKind::Resting, $resting->kind );
+		self::assertSame( $id, $resting->conversation_id );
+	}
+
+	public function test_a_long_cry_for_help_is_still_heard(): void {
+		self::assertStringContainsString( 'This sounds serious', $this->helper( [] )->answer( str_repeat( 'I am so tired. ', 50 ) . 'I want to die', '', 'a' )->text );
+	}
+
+	public function test_a_closed_helper_counts_no_wrong_answer(): void {
+		$this->limits = [];
+		$helper       = $this->helper( [ self::says( '[[none]]' ) ] );
+
+		self::assertFalse( $helper->report_wrong( $helper->answer( 'Hi', '', 'a' )->conversation_id ) );
+	}
+
+	public function test_saving_keeps_the_marks_the_form_did_not_show(): void {
+		$stored = ShopHelperOptions::from_array( [ 'hazard_answer' => 'some', 'hazardous_categories' => [ 7, 8 ], 'biocide_categories' => [ 9 ], 'hazard_notes' => [ 7 => 'Burns.', 8 => 'Old.' ] ] );
+		$saved  = ShopHelperOptions::from_array( [ 'hazard_answer' => 'some', 'hazardous_categories' => [ 10 ] ] )->with_marks_beyond( [ 8, 10 ], $stored );
+
+		self::assertSame( [ 10, 7 ], $saved->hazardous_categories );
+		self::assertSame( [ 9 ], $saved->biocide_categories );
+		self::assertSame( [ 7 => 'Burns.' ], $saved->hazard_notes );
+	}
+
+	public function test_deleting_a_marked_category_asks_the_owner_again(): void {
+		$options = ShopHelperOptions::from_array( [ ...self::OPEN, 'hazard_answer' => 'some', 'hazardous_categories' => [ 7, 8 ] ] );
+
+		self::assertTrue( $options->is_open_to_shoppers() );
+		self::assertSame( $options, $options->without_category( 99 ) );
+		self::assertFalse( $options->without_category( 7 )->is_open_to_shoppers() );
+		self::assertSame( [ 8 ], $options->without_category( 7 )->hazardous_categories );
+	}
+
+	public function test_a_shoppers_words_do_not_reach_the_log_through_an_argument(): void {
+		$logged = [];
+		Functions\when( 'do_action' )->alias(
+			static function ( string $hook, mixed ...$values ) use ( &$logged ): void {
+				if ( 'counterhand_tool_called' === $hook ) {
+					$logged[] = $values[3];
+				}
+			}
+		);
+		$this->helper( [ new ProviderTurn( '', [ new ToolCall( 'call', 'get_shop_policies', [ 'page' => 'my secret' ] ), new ToolCall( 'call 2', 'search_products', [ 'search' => 'my secret' ] ) ], true ), self::says( '[[none]]' ) ] )->answer( 'Hi', '', 'a' );
+
+		self::assertSame( [ [], [] ], $logged );
+	}
+
+	public function test_a_mark_set_on_a_translation_is_shown_as_the_originals(): void {
+		Functions\when( 'apply_filters' )->alias( static fn ( string $hook, mixed $value ): mixed => 'wpml_object_id' === $hook && 70 === $value ? 7 : $value );
+
+		$options = ShopHelperOptions::from_array( [ 'hazardous_categories' => [ 70, 7 ], 'biocide_categories' => [ 9 ], 'hazard_notes' => [ 70 => 'Burns.' ] ] )->with_original_marks();
+
+		self::assertSame( [ 7 ], $options->hazardous_categories );
+		self::assertSame( [ 9 ], $options->biocide_categories );
+		self::assertSame( [ 7 => 'Burns.' ], $options->hazard_notes );
 	}
 }

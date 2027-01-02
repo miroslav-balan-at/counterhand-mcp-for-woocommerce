@@ -8,28 +8,33 @@ defined( 'ABSPATH' ) || exit;
 
 final readonly class Conversation {
 
-	/** @param list<array{shopper: string, helper: string}> $exchanges What was asked and what was shown, never what the model wrote or looked up. */
+	/**
+	 * @param list<array{shopper: string, helper: string}> $exchanges  What was asked and what was shown, never what the model wrote or looked up.
+	 * @param list<string>                                 $last_shown What the last answer showed, until a shopper calls it wrong.
+	 */
 	public function __construct(
 		public string $id,
 		public array $exchanges,
 		public int $turns,
 		public int $insults,
 		public int $expires_at,
+		public array $last_shown = [],
 	) {}
 
-	public function continued( string $shopper, string $helper ): self {
+	public function continued( string $shopper, ShopAnswer $answer ): self {
 		return new self(
 			$this->id,
 			[
 				...$this->exchanges,
 				[
 					'shopper' => $shopper,
-					'helper'  => $helper,
+					'helper'  => $answer->summary(),
 				],
 			],
 			$this->turns + 1,
 			$this->insults,
-			$this->expires_at
+			$this->expires_at,
+			$answer->shown()
 		);
 	}
 
@@ -44,6 +49,11 @@ final readonly class Conversation {
 		return new self( $this->id, $this->exchanges, $this->turns + 1, $this->insults + 1, $this->expires_at );
 	}
 
+	/** Forgets what was shown, so one answer is called wrong once. */
+	public function reported(): self {
+		return new self( $this->id, $this->exchanges, $this->turns, $this->insults, $this->expires_at );
+	}
+
 	/** @return array<string, mixed> For the transient only. */
 	public function to_array(): array {
 		return get_object_vars( $this );
@@ -54,6 +64,6 @@ final readonly class Conversation {
 			return null;
 		}
 
-		return new self( (string) $data['id'], array_values( $data['exchanges'] ), (int) $data['turns'], (int) $data['insults'], (int) $data['expires_at'] );
+		return new self( (string) $data['id'], array_values( $data['exchanges'] ), (int) $data['turns'], (int) $data['insults'], (int) $data['expires_at'], array_values( (array) ( $data['last_shown'] ?? [] ) ) );
 	}
 }

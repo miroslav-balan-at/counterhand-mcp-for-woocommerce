@@ -19,14 +19,15 @@ final readonly class BudgetedProvider implements ProviderInterface {
 	public function __construct(
 		private ProviderInterface $provider,
 		private SpendGuard $guard,
+		private string $visitor,
 	) {}
 
 	/** @throws BudgetSpent When the largest this call could cost no longer fits. */
 	public function complete( array $messages, array $tools, ProviderConfig $config ): ProviderTurn {
 		// A token is at least one byte, so the request's length is a ceiling on what it can count as.
-		$reserved = strlen( $config->system_prompt . wp_json_encode( $messages ) . wp_json_encode( $tools ) ) + self::OVERHEAD_TOKENS + $config->max_tokens;
-		$bucket   = $this->guard->reserve_tokens( $reserved );
-		if ( null === $bucket ) {
+		$ceiling     = strlen( $config->system_prompt . wp_json_encode( $messages ) . wp_json_encode( $tools ) ) + self::OVERHEAD_TOKENS + $config->max_tokens;
+		$reservation = $this->guard->reserve_tokens( $ceiling, $this->visitor );
+		if ( null === $reservation ) {
 			throw new BudgetSpent();
 		}
 
@@ -36,7 +37,7 @@ final readonly class BudgetedProvider implements ProviderInterface {
 
 		// Some endpoints report no usage, and nothing reported is not nothing spent.
 		if ( $used > 0 ) {
-			$this->guard->settle_tokens( $bucket, $reserved, $used );
+			$this->guard->settle_tokens( $reservation, $used );
 		}
 
 		return $turn;

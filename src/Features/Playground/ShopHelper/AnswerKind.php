@@ -10,6 +10,7 @@ enum AnswerKind: string {
 
 	case Answered    = 'answered';
 	case Fixed       = 'fixed';
+	case Busy        = 'busy';
 	case Resting     = 'resting';
 	case Ended       = 'ended';
 	case Unavailable = 'unavailable';

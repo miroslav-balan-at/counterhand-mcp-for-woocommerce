@@ -72,6 +72,7 @@ add_action(
 			return;
 		}
 
+		Counterhand\Shared\GermanTranslation::register();
 		Counterhand\Plugin::boot();
 	}
 );

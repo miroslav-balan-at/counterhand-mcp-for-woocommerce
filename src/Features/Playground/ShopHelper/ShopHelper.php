@@ -20,6 +20,9 @@ final readonly class ShopHelper {
 	public const MAX_MESSAGE_LENGTH = 500;
 	public const MAX_TURNS          = 10;
 
+	/** Someone in danger may write more than a question takes. */
+	private const MAX_CHECKED_LENGTH = 5000;
+
 	/** Search, look closer, answer. */
 	public const MAX_MODEL_CALLS = 3;
 
@@ -28,6 +31,7 @@ final readonly class ShopHelper {
 
 	private const MAX_INSULTS       = 2;
 	private const MAX_ANSWER_TOKENS = 1500;
+	private const TIMEOUT_SECONDS   = 20;
 
 	public function __construct(
 		private AgentLoop $loop,
@@ -37,15 +41,47 @@ final readonly class ShopHelper {
 		private SpendGuard $guard,
 		private ConversationStore $conversations,
 		private AnswerRenderer $renderer,
+		private WrongAnswers $wrong_answers,
 	) {}
 
 	public function is_ready(): bool {
 		return null !== $this->provider();
 	}
 
+	/** As answer(), for someone in the shop: the owner's switch counts for a chat that is already open too. */
+	public function answer_shopper( string $message, string $conversation_id, string $visitor ): ShopAnswer {
+		// Someone in danger is not told that the helper is off.
+		if ( ! $this->settings->options()->is_open_to_shoppers() && null === self::urgent( $message ) ) {
+			return self::unavailable( $conversation_id );
+		}
+
+		return $this->answer( $message, $conversation_id, $visitor );
+	}
+
+	/** Counts the last answer of a conversation as wrong, once. */
+	public function report_wrong( string $conversation_id ): bool {
+		$conversation = $this->settings->options()->is_open_to_shoppers() ? $this->conversations->take( $conversation_id ) : null;
+
+		if ( null === $conversation ) {
+			return false;
+		}
+
+		$this->conversations->keep( $conversation->reported() );
+		$this->wrong_answers->count( $conversation->last_shown );
+
+		return [] !== $conversation->last_shown;
+	}
+
 	/** @param string $visitor Whatever tells one visitor from another; only its hash is kept. */
 	public function answer( string $message, string $conversation_id, string $visitor ): ShopAnswer {
 		$message = trim( $message );
+
+		$urgent = self::urgent( $message );
+
+		// Advice that may matter to someone's health is given whatever the day's limit says. It costs nothing.
+		if ( null !== $urgent ) {
+			return new ShopAnswer( AnswerKind::Fixed, $urgent->text( $this->settings->options() ), conversation_id: $conversation_id );
+		}
 
 		if ( '' === $message || ! mb_check_encoding( $message, 'UTF-8' ) || mb_strlen( $message ) > self::MAX_MESSAGE_LENGTH ) {
 			return new ShopAnswer(
@@ -59,25 +95,35 @@ final readonly class ShopHelper {
 			);
 		}
 
-		$safety = SafetyReply::for_message( $message );
-
-		// Advice that may matter to someone's health is given whatever the day's limit says. It costs nothing.
-		if ( null !== $safety && SafetyReply::Insult !== $safety ) {
-			return new ShopAnswer( AnswerKind::Fixed, $safety->text( $this->settings->emergency_number() ), conversation_id: $conversation_id );
-		}
-
 		$provider = $this->provider();
 		if ( null === $provider ) {
-			return self::unavailable();
+			return self::unavailable( $conversation_id );
 		}
 
+		if ( $this->guard->is_day_spent() ) {
+			return self::resting( $conversation_id );
+		}
+
+		$place = $this->guard->start_answer( $visitor );
+		if ( null === $place ) {
+			return new ShopAnswer( AnswerKind::Busy, __( 'Many people are asking right now. Please try again in a moment.', 'counterhand-mcp-for-woocommerce' ), conversation_id: $conversation_id );
+		}
+
+		try {
+			return $this->look_up( $provider, $message, $conversation_id, $visitor );
+		} finally {
+			$this->guard->finish_answer( $place );
+		}
+	}
+
+	private function look_up( ProviderInterface $provider, string $message, string $conversation_id, string $visitor ): ShopAnswer {
 		if ( ! $this->guard->admits_message( $visitor ) ) {
-			return self::resting();
+			return self::resting( $conversation_id );
 		}
 
 		$conversation = $this->conversations->take( $conversation_id ) ?? $this->conversations->begin();
 
-		if ( SafetyReply::Insult === $safety ) {
+		if ( SafetyReply::Insult === SafetyReply::for_message( $message ) ) {
 			return $this->after_insult( $conversation->insulted() );
 		}
 
@@ -89,12 +135,12 @@ final readonly class ShopHelper {
 
 		try {
 			$result = self::as_visitor(
-				fn (): AgentLoopResult => $this->loop->run( new BudgetedProvider( $provider, $this->guard ), $this->config(), [], $conversation->asks( $asked ), ShopHelperAgent::visitor() )
+				fn (): AgentLoopResult => $this->loop->run( new BudgetedProvider( $provider, $this->guard, $visitor ), $this->config(), [], $conversation->asks( $asked ), ShopHelperAgent::visitor() )
 			);
 		} catch ( BudgetSpent ) {
 			$this->conversations->keep( $conversation );
 
-			return self::resting();
+			return self::resting( $conversation->id );
 		} catch ( \Throwable $throwable ) {
 			$this->conversations->keep( $conversation );
 
@@ -103,11 +149,11 @@ final readonly class ShopHelper {
 			}
 
 			// The provider's own words can name the account, so a shopper never sees them.
-			return self::unavailable();
+			return self::unavailable( $conversation->id );
 		}
 
 		$answer = $this->renderer->render( $result );
-		$this->conversations->keep( $conversation->continued( $asked, $answer->summary() ) );
+		$this->conversations->keep( $conversation->continued( $asked, $answer ) );
 
 		return $answer->in_conversation( $conversation->id );
 	}
@@ -119,7 +165,7 @@ final readonly class ShopHelper {
 
 		$this->conversations->keep( $conversation );
 
-		return new ShopAnswer( AnswerKind::Fixed, SafetyReply::Insult->text( '' ), conversation_id: $conversation->id );
+		return new ShopAnswer( AnswerKind::Fixed, SafetyReply::Insult->text( $this->settings->options() ), conversation_id: $conversation->id );
 	}
 
 	/**
@@ -147,19 +193,26 @@ final readonly class ShopHelper {
 	private function config(): ProviderConfig {
 		return new ProviderConfig(
 			api_key: $this->chat->api_key(),
-			model: '' !== $this->settings->model() ? $this->settings->model() : $this->chat->model(),
+			model: '' !== $this->settings->options()->model ? $this->settings->options()->model : $this->chat->model(),
 			base_url: $this->chat->base_url(),
 			system_prompt: ShopHelperPrompt::system(),
 			max_tokens: self::MAX_ANSWER_TOKENS,
 			caps_answer: true,
+			timeout: self::TIMEOUT_SECONDS,
 		);
 	}
 
-	private static function resting(): ShopAnswer {
-		return new ShopAnswer( AnswerKind::Resting, __( 'The shop helper is resting. Please use the shop\'s search or the contact link.', 'counterhand-mcp-for-woocommerce' ) );
+	private static function urgent( string $message ): ?SafetyReply {
+		$safety = SafetyReply::for_message( mb_substr( $message, 0, self::MAX_CHECKED_LENGTH ) );
+
+		return SafetyReply::Insult === $safety ? null : $safety;
 	}
 
-	private static function unavailable(): ShopAnswer {
-		return new ShopAnswer( AnswerKind::Unavailable, __( 'The shop helper cannot answer right now. Please use the shop\'s search or the contact link.', 'counterhand-mcp-for-woocommerce' ) );
+	private static function resting( string $conversation_id ): ShopAnswer {
+		return new ShopAnswer( AnswerKind::Resting, __( 'The shop helper is resting. Please use the shop\'s search or the contact link.', 'counterhand-mcp-for-woocommerce' ), conversation_id: $conversation_id );
+	}
+
+	private static function unavailable( string $conversation_id ): ShopAnswer {
+		return new ShopAnswer( AnswerKind::Unavailable, __( 'The shop helper cannot answer right now. Please use the shop\'s search or the contact link.', 'counterhand-mcp-for-woocommerce' ), conversation_id: $conversation_id );
 	}
 }

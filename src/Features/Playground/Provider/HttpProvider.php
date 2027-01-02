@@ -16,6 +16,8 @@ defined( 'ABSPATH' ) || exit;
  */
 abstract readonly class HttpProvider implements ProviderInterface {
 
+	protected const DEFAULT_TIMEOUT = 120;
+
 	public function is_user_configured(): bool {
 		return true;
 	}

@@ -5,6 +5,7 @@ const screens = [
 	{ name: 'Overview', path: '/wp-admin/admin.php?page=counterhand-mcp-dashboard' },
 	{ name: 'Chat', path: '/wp-admin/admin.php?page=counterhand-mcp' },
 	{ name: 'Rewrites', path: '/wp-admin/admin.php?page=counterhand-mcp-rewrites' },
+	{ name: 'Shop helper', path: '/wp-admin/admin.php?page=counterhand-mcp-shop-helper' },
 	{ name: 'Connect apps', path: '/wp-admin/admin.php?page=counterhand-mcp-connect' },
 	{ name: 'Connected apps', path: '/wp-admin/admin.php?page=counterhand-mcp-connect&view=connections' },
 	{ name: 'Access', path: '/wp-admin/admin.php?page=counterhand-mcp-settings' },
@@ -49,6 +50,16 @@ for ( const width of [ 1280, 400 ] ) {
 				// Only tables, diagrams and code may scroll sideways, inside their own box.
 				const overflow = await page.evaluate( () => document.documentElement.scrollWidth - document.documentElement.clientWidth );
 				expect( overflow, 'the page itself does not scroll horizontally' ).toBeLessThanOrEqual( 1 );
+
+				// A card hides what it cannot fit, so a cut-off field never makes the page scroll.
+				const cutOff = await page.locator( '.counterhand-card' ).evaluateAll( ( cards ) =>
+					cards.flatMap( ( card ) =>
+						[ ...card.querySelectorAll( '.counterhand-field > *' ) ]
+							.filter( ( field ) => field.getBoundingClientRect().right > card.getBoundingClientRect().right )
+							.map( ( field ) => field.id || field.textContent?.trim() )
+					)
+				);
+				expect( cutOff, 'fields fit inside their card' ).toEqual( [] );
 			} );
 		}
 	} );

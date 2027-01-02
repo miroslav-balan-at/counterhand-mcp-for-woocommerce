@@ -16,12 +16,13 @@ defined( 'ABSPATH' ) || exit;
  */
 enum AdminScreen: string {
 
-	case Overview = 'counterhand-mcp-dashboard';
-	case Chat     = 'counterhand-mcp';
-	case Rewrites = 'counterhand-mcp-rewrites';
-	case Connect  = 'counterhand-mcp-connect';
-	case Access   = 'counterhand-mcp-settings';
-	case Activity = 'counterhand-mcp-log';
+	case Overview   = 'counterhand-mcp-dashboard';
+	case Chat       = 'counterhand-mcp';
+	case Rewrites   = 'counterhand-mcp-rewrites';
+	case ShopHelper = 'counterhand-mcp-shop-helper';
+	case Connect    = 'counterhand-mcp-connect';
+	case Access     = 'counterhand-mcp-settings';
+	case Activity   = 'counterhand-mcp-log';
 
 	/** Other plugins became a section of Access; its old address leads there. */
 	public const OTHER_PLUGINS_SLUG = 'counterhand-mcp-integrations';
@@ -34,6 +35,7 @@ enum AdminScreen: string {
 			self::Overview => __( 'Overview', 'counterhand-mcp-for-woocommerce' ),
 			self::Chat     => __( 'Chat', 'counterhand-mcp-for-woocommerce' ),
 			self::Rewrites => __( 'Rewrites', 'counterhand-mcp-for-woocommerce' ),
+			self::ShopHelper => __( 'Shop helper', 'counterhand-mcp-for-woocommerce' ),
 			self::Connect  => __( 'Connect apps', 'counterhand-mcp-for-woocommerce' ),
 			self::Access   => __( 'Access', 'counterhand-mcp-for-woocommerce' ),
 			self::Activity => __( 'Activity', 'counterhand-mcp-for-woocommerce' ),
@@ -45,6 +47,7 @@ enum AdminScreen: string {
 			self::Overview => __( 'Overview', 'counterhand-mcp-for-woocommerce' ),
 			self::Chat     => __( 'Chat with your store', 'counterhand-mcp-for-woocommerce' ),
 			self::Rewrites => __( 'Rewrite product texts', 'counterhand-mcp-for-woocommerce' ),
+			self::ShopHelper => __( 'Shop helper', 'counterhand-mcp-for-woocommerce' ),
 			self::Connect  => __( 'Connect apps', 'counterhand-mcp-for-woocommerce' ),
 			self::Access   => __( 'Access', 'counterhand-mcp-for-woocommerce' ),
 			self::Activity => __( 'Activity', 'counterhand-mcp-for-woocommerce' ),
@@ -56,6 +59,7 @@ enum AdminScreen: string {
 			self::Overview => __( 'What is set up, and what AI did today.', 'counterhand-mcp-for-woocommerce' ),
 			self::Chat     => __( 'Ask your store in plain words. Changes wait for you.', 'counterhand-mcp-for-woocommerce' ),
 			self::Rewrites => __( 'New product texts from the AI model, approved one by one.', 'counterhand-mcp-for-woocommerce' ),
+			self::ShopHelper => __( 'An AI that answers shoppers from your public pages. Not on your shop yet: try it here first.', 'counterhand-mcp-for-woocommerce' ),
 			self::Connect  => __( 'Use Claude, ChatGPT or Cursor with your store.', 'counterhand-mcp-for-woocommerce' ),
 			self::Access   => __( 'What AI may read and change in this store.', 'counterhand-mcp-for-woocommerce' ),
 			self::Activity => __( 'Every call apps and the chat made, newest first.', 'counterhand-mcp-for-woocommerce' ),

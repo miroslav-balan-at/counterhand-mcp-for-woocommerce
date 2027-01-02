@@ -2,6 +2,11 @@
 
 The two most recent releases are also in `readme.txt`; everything older lives here.
 
+## Unreleased
+
+* Added: Shop helper, a screen where you can try an AI that answers shoppers' questions about products, shipping and shop rules. It is not on the storefront yet, and no shopper can reach it. The AI only points at a product or a paragraph; prices, stock and shop rules are filled in by the store. It has four read-only tools, and none for orders, customers or changes. You set how many messages and tokens it may use in a day.
+* Changed: with a Claude model, conversations now share the cached tools and instructions, so repeated questions cost less.
+
 ## 2.2.2
 
 * Changed: what puts a product on sale or takes it off now asks the person first. `update_product`, `update_product_variation` and their batch tools ask for any status change, so an app can no longer publish a draft it created, nor take a catalogue offline. `create_product` asks when it publishes or schedules, and a new draft, pending or private product still asks nothing. `create_product_variation` asks when it sets a price, tax or Germanized's price fields, as updating a variation already did, because WooCommerce publishes a new variation by default and a price makes it buyable at once. Renames, texts and stock still ask nothing.

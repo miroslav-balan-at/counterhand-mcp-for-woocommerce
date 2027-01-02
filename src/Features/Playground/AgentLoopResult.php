@@ -27,5 +27,7 @@ final readonly class AgentLoopResult {
 		public ?PendingConfirmation $pending = null,
 		/** @var list<ApprovalPreview> */
 		public array $previews = [],
+		/** Whether the round limit ended it, leaving no answer. */
+		public bool $stopped = false,
 	) {}
 }

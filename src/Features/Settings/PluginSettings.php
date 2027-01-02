@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  * Typed reader for the single counterhand_settings option.
  * The admin UI (Settings slice) writes it; every other slice only reads.
  */
-final class PluginSettings {
+final class PluginSettings implements GroupSwitchInterface {
 
 	public const OPTION = 'counterhand_settings';
 

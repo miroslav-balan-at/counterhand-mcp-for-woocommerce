@@ -46,6 +46,8 @@ final readonly class AgentLoop {
 	public function __construct(
 		private ToolDispatcherInterface $dispatcher,
 		private PendingConfirmationStore $pending_store,
+		private int $max_iterations = self::MAX_ITERATIONS,
+		private int $max_tool_calls = PHP_INT_MAX,
 	) {}
 
 	/**
@@ -107,8 +109,9 @@ final readonly class AgentLoop {
 			$by_name[ $tool->name() ] = $tool;
 		}
 		$usage = new TokenUsage();
+		$calls = 0;
 
-		for ( $iteration = 0; $iteration < self::MAX_ITERATIONS; $iteration++ ) {
+		for ( $iteration = 0; $iteration < $this->max_iterations; $iteration++ ) {
 			$turn = $provider->complete( $messages, $definitions, $config );
 
 			$usage = $usage->plus( $turn->usage );
@@ -154,7 +157,8 @@ final readonly class AgentLoop {
 
 			$results = [];
 			foreach ( $turn->tool_calls as $call ) {
-				$data = $this->tool_result( $call, $agent );
+				// Answered rather than dropped: providers refuse a call left without a result.
+				$data = ++$calls > $this->max_tool_calls ? self::refused_as_too_many() : $this->tool_result( $call, $agent );
 
 				$transcript[] = self::transcript_entry( $call, $data, false );
 				$results[]    = self::result_for( $call, $data );
@@ -168,7 +172,7 @@ final readonly class AgentLoop {
 			'text' => __( 'Stopped: the assistant kept calling tools past the safety limit for one message.', 'counterhand-mcp-for-woocommerce' ),
 		];
 
-		return new AgentLoopResult( $messages, $transcript, $usage );
+		return new AgentLoopResult( $messages, $transcript, $usage, stopped: true );
 	}
 
 	/**
@@ -272,6 +276,14 @@ final readonly class AgentLoop {
 		return [
 			'data'     => $outcome->is_error() ? [ 'error' => $outcome->message ] : $outcome->data,
 			'is_error' => $outcome->is_error(),
+		];
+	}
+
+	/** @return array{data: mixed, is_error: bool} */
+	private static function refused_as_too_many(): array {
+		return [
+			'data'     => [ 'error' => 'No more lookups for this message. Answer with what you have.' ],
+			'is_error' => true,
 		];
 	}
 

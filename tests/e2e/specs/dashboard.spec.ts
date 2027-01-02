@@ -70,7 +70,7 @@ test.describe( 'Design tokens', () => {
 		const head = page.locator( '.counterhand-page-head' );
 
 		await expect( head.getByRole( 'heading', { level: 1 } ) ).toHaveText( 'Access' );
-		await expect( head.getByRole( 'navigation' ).getByRole( 'link' ) ).toHaveText( [ 'Overview', 'Chat', 'Rewrites', 'Connect apps', 'Access', 'Activity' ] );
+		await expect( head.getByRole( 'navigation' ).getByRole( 'link' ) ).toHaveText( [ 'Overview', 'Chat', 'Rewrites', 'Shop helper', 'Connect apps', 'Access', 'Activity' ] );
 		await expect( head.getByRole( 'link', { name: 'Access' } ) ).toHaveAttribute( 'aria-current', 'page' );
 		await expect( head.locator( '.counterhand-pill' ) ).toHaveText( /AI access (on|off)/ );
 

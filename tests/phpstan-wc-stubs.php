@@ -194,6 +194,29 @@ function wc_price( float $price ): string {
 
 function wc_load_cart(): void {}
 
+/** @return array{country?: string, state?: string} */
+function wc_get_customer_default_location(): array {
+	return [];
+}
+
+/** @return array{country: string, state: string} */
+function wc_get_base_location(): array {
+	return [
+		'country' => '',
+		'state'   => '',
+	];
+}
+
+function is_checkout(): bool {
+	return false;
+}
+
+class WC_Customer {
+	public function set_billing_location( string $country, string $state = '', string $postcode = '', string $city = '' ): void {}
+
+	public function set_shipping_location( string $country, string $state = '', string $postcode = '', string $city = '' ): void {}
+}
+
 function wc_tax_enabled(): bool {
 	return false;
 }

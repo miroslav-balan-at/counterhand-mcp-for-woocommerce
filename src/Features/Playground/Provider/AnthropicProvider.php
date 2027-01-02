@@ -67,7 +67,14 @@ final readonly class AnthropicProvider extends HttpProvider {
 		$body = [
 			'model'         => $config->model,
 			'max_tokens'    => $config->max_tokens,
-			'system'        => $config->system_prompt,
+			// Its own breakpoint, so conversations that differ only in their messages share the tools and the prompt.
+			'system'        => [
+				[
+					'type'          => 'text',
+					'text'          => $config->system_prompt,
+					'cache_control' => [ 'type' => 'ephemeral' ],
+				],
+			],
 			'messages'      => $messages,
 			// Every step of a turn resends tools, system and history, and only the last message is new.
 			'cache_control' => [ 'type' => 'ephemeral' ],

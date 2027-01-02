@@ -4,7 +4,7 @@ declare( strict_types=1 );
 
 namespace Counterhand\Features\McpServer;
 
-use Counterhand\Features\Settings\PluginSettings;
+use Counterhand\Features\Settings\GroupSwitchInterface;
 use Counterhand\Features\Tokens\Authentication\AuthenticatedAgent;
 use Counterhand\Features\Tokens\Domain\GrantedScopeSet;
 use Counterhand\Features\Tokens\Domain\ScopeInterface;
@@ -36,7 +36,7 @@ final class ToolRegistry implements ToolRegistrarInterface, IntegrationToolCatal
 	/** @var list<callable(): iterable<ToolInterface>> */
 	private array $late_sources = [];
 
-	public function __construct( private readonly PluginSettings $settings ) {}
+	public function __construct( private readonly GroupSwitchInterface $switches ) {}
 
 	/**
 	 * @throws \LogicException When two tools claim the same name.
@@ -214,7 +214,7 @@ final class ToolRegistry implements ToolRegistrarInterface, IntegrationToolCatal
 
 	private function is_group_enabled( ToolInterface $tool ): bool {
 		return $tool->required_scope()->is_write()
-			? $this->settings->is_group_write_enabled( $tool->group() )
-			: $this->settings->is_group_read_enabled( $tool->group() );
+			? $this->switches->is_group_write_enabled( $tool->group() )
+			: $this->switches->is_group_read_enabled( $tool->group() );
 	}
 }

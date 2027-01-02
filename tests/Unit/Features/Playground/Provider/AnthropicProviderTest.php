@@ -56,6 +56,8 @@ final class AnthropicProviderTest extends TestCase {
 		);
 
 		self::assertSame( [ 'type' => 'ephemeral' ], $this->sent['cache_control'] );
+		self::assertSame( 'Be brief.', $this->sent['system'][0]['text'] );
+		self::assertSame( [ 'type' => 'ephemeral' ], $this->sent['system'][0]['cache_control'] );
 		self::assertSame( 1110, $turn->usage->input );
 		self::assertFalse( $turn->paused );
 	}

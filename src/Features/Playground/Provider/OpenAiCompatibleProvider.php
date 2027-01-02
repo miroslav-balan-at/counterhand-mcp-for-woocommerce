@@ -25,6 +25,7 @@ final readonly class OpenAiCompatibleProvider extends HttpProvider {
 		private bool $base_url_required,
 		private string $key_url = '',
 		private bool $key_required = true,
+		private string $answer_cap_field = 'max_tokens',
 	) {}
 
 	public static function openai(): self {
@@ -39,6 +40,8 @@ final readonly class OpenAiCompatibleProvider extends HttpProvider {
 			],
 			base_url_required: false,
 			key_url: 'https://platform.openai.com/api-keys',
+			// OpenAI's reasoning models refuse the older max_tokens.
+			answer_cap_field: 'max_completion_tokens',
 		);
 	}
 
@@ -203,6 +206,10 @@ final readonly class OpenAiCompatibleProvider extends HttpProvider {
 			$body['tools'] = $tools;
 		}
 
+		if ( $config->caps_answer ) {
+			$body[ $this->answer_cap_field ] = $config->max_tokens;
+		}
+
 		$headers = [ 'content-type' => 'application/json' ];
 
 		// Local endpoints such as Ollama accept requests without a key.
@@ -233,14 +240,17 @@ final readonly class OpenAiCompatibleProvider extends HttpProvider {
 			);
 		}
 
+		$input = (int) ( $payload['usage']['prompt_tokens'] ?? 0 );
+
 		return new ProviderTurn(
 			text: trim( (string) ( $message['content'] ?? '' ) ),
 			tool_calls: $tool_calls,
 			wants_tools: [] !== $tool_calls,
 			raw: $message,
 			usage: new TokenUsage(
-				input: (int) ( $payload['usage']['prompt_tokens'] ?? 0 ),
-				output: (int) ( $payload['usage']['completion_tokens'] ?? 0 ),
+				input: $input,
+				// Gemini and Grok bill reasoning that only their total counts.
+				output: max( (int) ( $payload['usage']['completion_tokens'] ?? 0 ), (int) ( $payload['usage']['total_tokens'] ?? 0 ) - $input ),
 			),
 		);
 	}

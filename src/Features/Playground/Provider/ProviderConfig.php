@@ -17,5 +17,7 @@ final readonly class ProviderConfig {
 		public string $base_url,
 		public string $system_prompt,
 		public int $max_tokens = 8192,
+		/** Whether a provider that leaves the answer's length to the model must send max_tokens too. */
+		public bool $caps_answer = false,
 	) {}
 }

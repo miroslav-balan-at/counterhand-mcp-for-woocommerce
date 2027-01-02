@@ -97,7 +97,7 @@ This plugin does not depend on any service of its own. It never contacts the plu
 
 = AI model providers (chat, Rewrites and the weekly report summary) =
 
-Four features send store data to the AI model you choose on the Chat screen: the chat, Rewrites, the AI summary in the weekly report and the Shop helper's preview. They are the only features that transmit store data to a third party, and none of them sends anything until you choose a model. If you never choose one, no request is ever made to any of these services.
+Four features send store data to the AI model you choose on the Chat screen: the chat, Rewrites, the AI summary in the weekly report and the Shop helper. They are the only features that transmit store data to a third party, and none of them sends anything until you choose a model. If you never choose one, no request is ever made to any of these services.
 
 On WordPress 7.0 and later the AI model can be the one WordPress itself manages under Settings → Connectors, so this plugin never handles the API key and the provider is whichever one you configured in WordPress. Otherwise you choose a provider on the Chat screen and supply your own API key.
 
@@ -107,7 +107,7 @@ On WordPress 7.0 and later the AI model can be the one WordPress itself manages 
 
 **Weekly report summary:** only for a person who asked for the weekly report, and only while a model is chosen, the plugin sends the store's name and the figures for last week and the week before (sales totals, best sellers by name and quantity, the number of orders waiting) to the model every Monday morning to write a short summary. No customer data is included. Without a model the report goes out without a summary and nothing is sent.
 
-**Shop helper preview:** only when an administrator or shop manager tries a question on the Shop helper screen, the plugin sends the question, the earlier messages of that conversation, and the public product, shipping or policy texts looked up to answer it. Email addresses and phone numbers in the question are masked first. Shoppers cannot reach it.
+**Shop helper:** off for shoppers until an administrator opens it. When an administrator or shop manager tries a question on its screen, or a shopper asks one in your shop after that, the plugin sends the question, the earlier messages of that conversation, and the public product, shipping or policy texts looked up to answer it. Email addresses and phone numbers in the question are masked first. The shopper is told before the first question that an AI answers and that the question goes to an AI provider. Nothing is sent until someone presses Ask.
 
 There is one other, smaller request: when you save an API key on the Chat screen, the plugin sends a single "ping" message to the provider to check the key works before storing it, so a wrong key is reported immediately. That check contains no store data.
 

@@ -9,79 +9,92 @@ use Counterhand\Features\Playground\AgentLoopResult;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Turns what the model wrote into what a shopper may see. The model only points at a
- * fact; the fact comes from this turn's tool results, so a tricked model can choose
- * badly but cannot invent a price, a policy or a link.
+ * Turns what the model pointed at into what a shopper sees. None of the model's own words
+ * are shown: a shop answers for what its chatbot says. The facts come from this turn's
+ * tool results, so a tricked model can choose badly and invent nothing.
  */
 final readonly class AnswerRenderer {
 
-	private const MARKER = '/\[\[\s*(product|policy|shipping)\s*:\s*([a-z0-9-]+)\s*\]\]/i';
+	private const MARKER = '/\[\[\s*(product|policy|shipping|quote)\s*:\s*([a-z0-9-]+)\s*\]\]/i';
 
 	private const MAX_CARDS    = 6;
-	private const MAX_LENGTH   = 1500;
 	private const MAX_FALLBACK = 3;
 
 	public function __construct( private ShopHelperSettings $settings ) {}
 
 	public function render( AgentLoopResult $result ): ShopAnswer {
-		[ $products, $passages, $shipping ] = self::facts( $result->transcript );
+		[ $products, $passages, $shipping, $quotes ] = self::facts( $result->transcript );
 
-		$written = $result->stopped ? '' : self::last_text( $result->transcript );
+		preg_match_all( self::MARKER, $result->stopped ? '' : self::last_text( $result->transcript ), $markers, PREG_SET_ORDER );
 
-		preg_match_all( self::MARKER, $written, $markers, PREG_SET_ORDER );
+		$pointed_at = static fn ( string $kind ): array => array_map(
+			static fn ( array $marker ): string => strtolower( $marker[2] ),
+			array_filter( $markers, static fn ( array $marker ): bool => strtolower( $marker[1] ) === $kind )
+		);
 
-		$shown_products = [];
-		$shown_passages = [];
-		$shown_shipping = [];
+		$shown_products = self::chosen( $products, $pointed_at( 'product' ) );
+		$shown_passages = self::chosen( $passages, $pointed_at( 'policy' ) );
+		$shown_shipping = self::chosen( $shipping, $pointed_at( 'shipping' ) );
+		$shown_quotes   = [];
 
-		foreach ( $markers as [ , $kind, $key ] ) {
-			$key = strtolower( $key );
-
-			match ( strtolower( $kind ) ) {
-				'product'  => isset( $products[ $key ] ) ? $shown_products[ $key ] = $products[ $key ] : null,
-				'policy'   => isset( $passages[ $key ] ) ? $shown_passages[ $key ] = $passages[ $key ] : null,
-				'shipping' => isset( $shipping[ $key ] ) ? $shown_shipping[ $key ] = $shipping[ $key ] : null,
-				default    => null,
-			};
+		foreach ( self::chosen( $quotes, $pointed_at( 'quote' ) ) as $quote ) {
+			$shown_quotes[ $quote->product_id ] = $quote->text;
 		}
 
-		$text     = self::plain( $written );
-		$replaced = '' !== $text && ClaimCheck::finds_one( $text, array_map( static fn ( ProductFact $product ): string => $product->name, array_values( $shown_products ) ) );
-		$is_empty = [] === $shown_products && [] === $shown_passages && [] === $shown_shipping;
-
-		// What was found still helps when the model's words about it cannot be shown.
-		if ( $is_empty && ( $replaced || '' === $text ) ) {
+		// Only when the model was cut off. One that answered without a product found none that fits.
+		if ( $result->stopped ) {
 			$shown_products = array_slice( $products, 0, self::MAX_FALLBACK, true );
-			$is_empty       = [] === $shown_products;
 		}
-
-		if ( $replaced || '' === $text ) {
-			$text = $is_empty
-				? __( 'I could not find this in the shop\'s pages. Please use the contact link.', 'counterhand-mcp-for-woocommerce' )
-				: __( 'This is what the shop itself says:', 'counterhand-mcp-for-woocommerce' );
-		}
-
-		$cards = array_slice( array_values( $shown_products ), 0, self::MAX_CARDS );
 
 		return new ShopAnswer(
 			AnswerKind::Answered,
-			$text,
-			$cards,
+			match ( true ) {
+				[] !== $shown_products => __( 'Found in the shop for your question. Check the product page to see whether it suits your use.', 'counterhand-mcp-for-woocommerce' ),
+				[] !== $shown_passages || [] !== $shown_shipping => __( 'This is what the shop itself says:', 'counterhand-mcp-for-woocommerce' ),
+				self::looked_something_up( $result->transcript ) => __( 'I could not find this in the shop\'s pages. Please try other words or use the contact link.', 'counterhand-mcp-for-woocommerce' ),
+				default => __( 'I can look up this shop\'s products, shipping and shop rules. What are you looking for?', 'counterhand-mcp-for-woocommerce' ),
+			},
+			array_map( fn ( ProductFact $product ): ProductCard => $this->card( $product, $shown_quotes[ $product->id ] ?? '' ), array_slice( array_values( $shown_products ), 0, self::MAX_CARDS ) ),
 			array_slice( array_values( $shown_passages ), 0, self::MAX_CARDS ),
 			array_slice( array_values( $shown_shipping ), 0, self::MAX_CARDS ),
-			$this->caution( $cards ),
-			was_replaced: $replaced,
 		);
 	}
 
 	/**
+	 * @template Fact of object
+	 * @param  array<int|string, Fact> $facts
+	 * @param  array<string>           $keys  In the order the model named them.
+	 * @return array<int|string, Fact>
+	 */
+	private static function chosen( array $facts, array $keys ): array {
+		$chosen = [];
+
+		foreach ( $keys as $key ) {
+			if ( isset( $facts[ $key ] ) ) {
+				$chosen[ $key ] = $facts[ $key ];
+			}
+		}
+
+		return $chosen;
+	}
+
+	private function card( ProductFact $product, string $quote ): ProductCard {
+		$options = $this->settings->options();
+		$hazard  = HazardLabel::of( $product->category_ids, $options );
+
+		// A hazardous product's description may praise it in words its advertising may not use.
+		return new ProductCard( $product, $hazard, $options->knows_hazards() && ! $hazard->is_marked ? $quote : '' );
+	}
+
+	/**
 	 * @param  list<array<string, mixed>> $transcript
-	 * @return array{array<int|string, ProductFact>, array<string, PolicyPassage>, array<string, ShippingFact>}
+	 * @return array{array<int|string, ProductFact>, array<string, PolicyPassage>, array<string, ShippingFact>, array<string, ProductQuote>}
 	 */
 	private static function facts( array $transcript ): array {
 		$products = [];
 		$passages = [];
 		$shipping = [];
+		$quotes   = [];
 
 		foreach ( $transcript as $entry ) {
 			if ( 'tool' !== ( $entry['type'] ?? '' ) || true === ( $entry['is_error'] ?? true ) || ! is_array( $entry['result'] ?? null ) ) {
@@ -104,6 +117,13 @@ final readonly class AnswerRenderer {
 				}
 			}
 
+			foreach ( (array) ( $result['quotes'] ?? [] ) as $data ) {
+				$fact = ProductQuote::from_array( $data );
+				if ( null !== $fact ) {
+					$quotes[ $fact->key ] = $fact;
+				}
+			}
+
 			foreach ( 'get_shipping_options' === $entry['name'] ? (array) ( $result['options'] ?? [] ) : [] as $data ) {
 				$fact = ShippingFact::from_array( $data );
 				if ( null !== $fact ) {
@@ -112,7 +132,7 @@ final readonly class AnswerRenderer {
 			}
 		}
 
-		return [ $products, $passages, $shipping ];
+		return [ $products, $passages, $shipping, $quotes ];
 	}
 
 	/** @param list<array<string, mixed>> $transcript */
@@ -122,24 +142,8 @@ final readonly class AnswerRenderer {
 		return is_array( $last ) && 'text' === ( $last['type'] ?? '' ) ? (string) $last['text'] : '';
 	}
 
-	private static function plain( string $written ): string {
-		$text = wp_strip_all_tags( (string) preg_replace( self::MARKER, '', $written ) );
-		// A marker the model misspelled, and the emphasis marks of Markdown.
-		$text = (string) preg_replace( [ '/\[\[.*?\]\]/su', '/[*_`#]+/u', '/[ \t]+/u', '/\s*\n\s*/u' ], [ '', '', ' ', "\n" ], $text );
-
-		return trim( mb_substr( $text, 0, self::MAX_LENGTH ) );
-	}
-
-	/** @param list<ProductFact> $products */
-	private function caution( array $products ): string {
-		$hazardous = $this->settings->hazardous_categories();
-
-		foreach ( $products as $product ) {
-			if ( [] !== array_intersect( $product->category_ids, $hazardous ) ) {
-				return __( 'Read the label and the safety data sheet before use.', 'counterhand-mcp-for-woocommerce' );
-			}
-		}
-
-		return '';
+	/** @param list<array<string, mixed>> $transcript */
+	private static function looked_something_up( array $transcript ): bool {
+		return in_array( 'tool', array_column( $transcript, 'type' ), true );
 	}
 }

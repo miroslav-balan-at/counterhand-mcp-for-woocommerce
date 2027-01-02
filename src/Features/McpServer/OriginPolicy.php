@@ -49,6 +49,11 @@ final readonly class OriginPolicy {
 		return in_array( $candidate, $allowed, true );
 	}
 
+	/** For what only the shop's own pages may call: no loopback, nothing an owner added for an app. */
+	public static function is_the_shop( string $origin ): bool {
+		return null !== self::normalize( $origin ) && self::normalize( $origin ) === self::normalize( home_url() );
+	}
+
 	/** scheme://host[:port], lower-cased, the default port dropped; null when it is not an http(s) origin. */
 	private static function normalize( mixed $url ): ?string {
 		$parts = is_string( $url ) ? wp_parse_url( trim( $url ) ) : false;

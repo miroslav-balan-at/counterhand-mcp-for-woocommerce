@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Counterhand\Features\Playground\ShopHelper\Tools;
 
+use Counterhand\Features\Playground\ShopHelper\ProductQuote;
 use Counterhand\Features\Tokens\Domain\ApiScope;
 use Counterhand\Shared\Exception\ToolCallException;
 use Counterhand\Shared\Tool\ToolGroup;
@@ -22,7 +23,7 @@ final readonly class GetProductTool extends ShopperTool {
 	}
 
 	public function description(): string {
-		return 'One product in detail: description, properties, and for a product with options each option\'s price and stock. Use the id from search_products. Show it with [[product:ID]].';
+		return 'One product in detail: description, properties, and for a product with options each option\'s price and stock. Use the id from search_products. Show it with [[product:ID]], and next to it one paragraph from quotes that answers the question with [[quote:KEY]].';
 	}
 
 	public function reads(): string {
@@ -60,10 +61,12 @@ final readonly class GetProductTool extends ShopperTool {
 		}
 
 		$text = ShopProducts::plain( $product['short_description'] . "\n" . $product['description'] );
+		$fact = ShopProducts::fact( $product );
 
 		return [
-			'product'     => ShopProducts::fact( $product )->to_array(),
+			'product'     => $fact->to_array(),
 			'description' => mb_substr( $text, 0, self::MAX_DESCRIPTION ),
+			'quotes'      => array_map( static fn ( ProductQuote $quote ): array => $quote->to_array(), ProductQuote::all_in( $product['short_description'] . "\n" . $product['description'], $fact ) ),
 			'properties'  => array_map(
 				static fn ( array $attribute ): array => [
 					'name'   => (string) ( $attribute['name'] ?? '' ),

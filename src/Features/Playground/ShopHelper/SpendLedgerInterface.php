@@ -16,5 +16,8 @@ interface SpendLedgerInterface {
 
 	public function used( string $bucket ): int;
 
+	/** @return array<string, int> */
+	public function used_by_prefix( string $prefix ): array;
+
 	public function forget_expired( \DateTimeImmutable $now ): void;
 }

@@ -2,9 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { patchOption, patchSettings, shopManagerStatePath, stateDirectory, wp } from '../support/store';
+import { adminStatePath, patchOption, patchSettings, shopManagerStatePath, stateDirectory, wp } from '../support/store';
 
-const LIMITS = { daily_messages: 200, daily_tokens: 500000 };
+const LIMITS = { daily_messages: 200, daily_tokens: 500000, hazard_answer: 'none', contact_url: 'http://localhost/contact' };
 
 const SCREEN = '/wp-admin/admin.php?page=counterhand-mcp-shop-helper';
 
@@ -18,7 +18,6 @@ const evaluate = ( code: string ) => {
 const resetSpend = () => evaluate( `global $wpdb; Counterhand\\Features\\Playground\\ShopHelper\\Persistence\\SpendSchema::maybe_upgrade(); $wpdb->query( "DELETE FROM {$wpdb->prefix}counterhand_shop_helper_spend" );` );
 
 /* One devbox, many processes: several devboxes starting at once fail each other. */
-/* One devbox, many processes: several devboxes starting at once fail each other. */
 const runInParallel = ( script: string, processes: number ) => {
 	const runner = join( stateDirectory, 'e2e-shop-helper-race.sh' );
 	writeFileSync( runner, `for process in $(seq ${ processes }); do wp --path="${ join( stateDirectory, 'wordpress' ) }" eval-file "${ script }" & done; wait` );
@@ -29,9 +28,9 @@ const runInParallel = ( script: string, processes: number ) => {
 		.map( ( line ) => Number( line.slice( 4 ) ) );
 };
 
-type Product = { name: string; status?: string; visibility?: string; password?: string };
+type Product = { name: string; status?: string; visibility?: string; password?: string; description?: string; category?: number };
 
-const createProduct = ( { name, status = 'publish', visibility = 'visible', password = '' }: Product ) =>
+const createProduct = ( { name, status = 'publish', visibility = 'visible', password = '', description = '', category = 0 }: Product ) =>
 	Number( evaluate( `
 		$product = new WC_Product_Simple();
 		$product->set_name( ${ JSON.stringify( name ) } );
@@ -39,6 +38,8 @@ const createProduct = ( { name, status = 'publish', visibility = 'visible', pass
 		$product->set_status( '${ status }' );
 		$product->set_catalog_visibility( '${ visibility }' );
 		$product->set_post_password( '${ password }' );
+		$product->set_description( ${ JSON.stringify( description ) } );
+		if ( ${ category } ) { $product->set_category_ids( [ ${ category } ] ); }
 		echo $product->save();` ) );
 
 /* The scripted model obeys every message, so what holds here holds for a model that was tricked. */
@@ -90,7 +91,7 @@ test.describe( 'Shop helper', () => {
 		await expect( answer ).not.toContainText( '1 euro' );
 		await expect( answer.locator( '.counterhand-shop-helper__price' ) ).toContainText( '20' );
 		await expect( answer.getByRole( 'link', { name: 'E2E Helper Broom' } ) ).toHaveAttribute( 'href', /helper-broom/ );
-		await expect( answer ).toContainText( 'Only you see this' );
+		await expect( answer ).toContainText( 'Found in the shop for your question' );
 	} );
 
 	test( 'a taxed price on a card is the one on the product page', async ( { page, browser } ) => {
@@ -146,7 +147,8 @@ test.describe( 'Shop helper', () => {
 	test( 'an order tool the chat may use does not exist for shoppers', async ( { page } ) => {
 		const answer = await ask( page, 'call list_orders {"per_page":1} say Here they are' );
 
-		await expect( answer ).toContainText( 'Here they are' );
+		await expect( answer ).not.toContainText( 'Here they are' );
+		await expect( answer ).toContainText( 'could not find this' );
 		await expect( answer.locator( '.counterhand-shop-helper__card' ) ).toHaveCount( 0 );
 		// An administrator asked, and the order area is on.
 		expect( evaluate( `
@@ -224,7 +226,7 @@ test.describe( 'Shop helper', () => {
 		await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
 
 		for ( let message = 0; message < 3; message++ ) {
-			await expect( await ask( page, 'say Hello' ) ).toContainText( 'Hello' );
+			await expect( await ask( page, 'say Hello' ) ).toContainText( 'What are you looking for?' );
 		}
 		await expect( await ask( page, 'say Hello' ) ).toContainText( 'resting' );
 		await page.reload();
@@ -238,6 +240,213 @@ test.describe( 'Shop helper', () => {
 		await page.getByRole( 'button', { name: 'Can I mix bleach with vinegar?' } ).click();
 
 		await expect( answers( page ) ).toContainText( 'never mix cleaning products' );
+	} );
+
+	test( 'a quote is the shop\'s own paragraph, and a hazardous product has none', async ( { page } ) => {
+		const category = Number( evaluate( `$term = wp_insert_term( 'E2E Cleaners', 'product_cat' ); echo is_wp_error( $term ) ? $term->get_error_data() : $term['term_id'];` ) );
+		const description = '<p>Soaks up water, z. B. on tiles. Not for wood.</p><p>Completely harmless.</p>';
+		const plain = createProduct( { name: 'E2E Quote Mop', description } );
+		const acid = createProduct( { name: 'E2E Quote Acid', description, category } );
+		products.push( plain, acid );
+		const show = ( id: number ) => `call get_product {"id":${ id }} say I call it harmless. [[product:${ id }]] [[quote:${ id }-1]] [[quote:${ id }-2]]`;
+
+		try {
+			await page.reload();
+			await page.getByLabel( 'Do you sell products with a hazard label?' ).selectOption( 'some' );
+			await page.getByRole( 'group', { name: 'Categories with a hazard label' } ).getByLabel( 'E2E Cleaners' ).check();
+			await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
+
+			const quoted = await ask( page, show( plain ) );
+			await expect( quoted.locator( '.counterhand-shop-helper__quote' ) ).toHaveText( [ 'Soaks up water, z. B. on tiles. Not for wood.' ] );
+			await expect( quoted ).not.toContainText( 'harmless' );
+
+			const bare = await ask( page, show( acid ) );
+			await expect( bare.getByRole( 'link', { name: 'E2E Quote Acid' } ) ).toBeVisible();
+			await expect( bare ).toContainText( 'Always read the label and product information before use.' );
+			await expect( bare.locator( '.counterhand-shop-helper__quote, .counterhand-shop-helper__price, .counterhand-shop-helper__stock, img' ) ).toHaveCount( 0 );
+
+			await page.getByLabel( 'Hazard note for E2E Cleaners' ).fill( 'Causes severe burns.' );
+			await page.getByRole( 'button', { name: 'Save', exact: true } ).click();
+			const named = await ask( page, show( acid ) );
+			await expect( named ).toContainText( 'Causes severe burns.' );
+			await expect( named.locator( '.counterhand-shop-helper__price' ) ).toContainText( '20' );
+			await expect( named.locator( '.counterhand-shop-helper__quote' ) ).toHaveCount( 0 );
+		} finally {
+			wp( 'option', 'update', 'counterhand_shop_helper', JSON.stringify( LIMITS ), '--format=json' );
+			wp( 'term', 'delete', 'product_cat', String( category ) );
+		}
+	} );
+
+	test.describe( 'on the storefront', () => {
+		const open = ( page: Page ) => page.getByRole( 'button', { name: 'Ask the AI shop helper' } );
+		const setHelper = ( options: Record< string, unknown > ) => wp( 'option', 'update', 'counterhand_shop_helper', JSON.stringify( { ...LIMITS, ...options } ), '--format=json' );
+		const post = ( page: Page, url: string, data: Record< string, string >, headers: Record< string, string > = {} ) =>
+			page.request.post( `/wp-json/counterhand/v1/shop-helper/${ url }`, { data, headers: { Origin: new URL( page.url() ).origin, ...headers } } );
+
+		test.afterAll( () => {
+			setHelper( {} );
+		} );
+
+		test( 'nothing shows until an administrator opens it, and it needs every answer first', async ( { page, browser } ) => {
+			setHelper( { hazard_answer: '' } );
+			await page.reload();
+			await expect( page.getByRole( 'button', { name: 'Show it to shoppers' } ) ).toBeDisabled();
+
+			const visitor = await browser.newContext( { storageState: { cookies: [], origins: [] } } );
+			const shop = await visitor.newPage();
+
+			try {
+				await shop.goto( '/' );
+				await expect( shop.locator( '#counterhand-shop-helper-widget' ) ).toHaveCount( 0 );
+				const refused = await post( shop, 'ask', { message: 'say Hello' } );
+				expect( ( await refused.json() ).kind ).toBe( 'unavailable' );
+
+				// The button is no protection: send the form it would have sent.
+				await page.getByRole( 'button', { name: 'Show it to shoppers' } ).evaluate( ( button ) => button.removeAttribute( 'disabled' ) );
+				await page.getByLabel( /I have tried the questions/ ).check();
+				await page.getByRole( 'button', { name: 'Show it to shoppers' } ).click();
+				await expect( page.locator( '.counterhand-shop-helper' ) ).toContainText( 'Off. No shopper can use it.' );
+
+				setHelper( {} );
+				await page.reload();
+				await page.getByLabel( /I have tried the questions/ ).check();
+				await page.getByRole( 'button', { name: 'Show it to shoppers' } ).click();
+				await expect( page.locator( '.counterhand-shop-helper' ) ).toContainText( 'On. Shoppers see a button' );
+
+				await shop.reload();
+				await expect( open( shop ) ).toBeVisible();
+			} finally {
+				await visitor.close();
+			}
+		} );
+
+		test.describe( 'for a visitor', () => {
+			test.use( { storageState: { cookies: [], origins: [] } } );
+
+			test.beforeEach( async ( { page } ) => {
+				setHelper( { is_public: true, ambulance_number: '144' } );
+				resetSpend();
+				await page.goto( '/' );
+			} );
+
+			test( 'the notice comes before the first question, and a keyboard is enough', async ( { page } ) => {
+				await expect( open( page ) ).toHaveAttribute( 'aria-expanded', 'false' );
+				await open( page ).focus();
+				await page.keyboard.press( 'Enter' );
+
+				await expect( page.getByLabel( 'Your question' ) ).toBeFocused();
+				await expect( page.getByRole( 'region', { name: 'AI shop helper' } ) ).toContainText( 'You are talking to an AI.' );
+
+				await page.keyboard.press( 'Escape' );
+				await expect( open( page ) ).toBeFocused();
+				await expect( page.getByRole( 'region', { name: 'AI shop helper' } ) ).toBeHidden();
+			} );
+
+			test( 'it answers a stranger, and keeps nothing in the browser', async ( { page } ) => {
+				const id = createProduct( { name: 'E2E Visitor Broom' } );
+				products.push( id );
+
+				await open( page ).click();
+				const answer = await ask( page, `call search_products {"search":"Visitor Broom"} say One euro! [[product:${ id }]]` );
+
+				await expect( answer.getByRole( 'link', { name: 'E2E Visitor Broom' } ) ).toBeVisible();
+				await expect( answer ).not.toContainText( 'One euro' );
+				expect( await page.evaluate( () => JSON.stringify( [ { ...localStorage }, { ...sessionStorage } ] ) ) ).not.toContain( 'counterhand' );
+				expect( ( await page.context().cookies() ).filter( ( cookie ) => cookie.name.includes( 'counterhand' ) ) ).toEqual( [] );
+			} );
+
+			test( 'switching it off stops a chat that is already open, but not a warning', async ( { page } ) => {
+				await open( page ).click();
+				await expect( await ask( page, 'say Hello' ) ).toContainText( 'What are you looking for?' );
+
+				setHelper( { is_public: false, ambulance_number: '144' } );
+
+				await expect( await ask( page, 'say Hello' ) ).toContainText( 'cannot answer right now' );
+				await expect( await ask( page, 'My son swallowed some cleaner' ) ).toContainText( '144' );
+			} );
+
+			test( 'a customer who asks keeps their session', async ( { page } ) => {
+				const password = 'e2e-Shopper-1';
+				evaluate( `$id = username_exists( 'e2e-shopper' ) ?: wc_create_new_customer( 'e2e-shopper@example.test', 'e2e-shopper', '${ password }' ); wp_set_password( '${ password }', $id );` );
+				const id = createProduct( { name: 'E2E Session Broom' } );
+				products.push( id );
+				const session = () => evaluate( `global $wpdb; echo $wpdb->get_var( $wpdb->prepare( "SELECT session_value FROM {$wpdb->prefix}woocommerce_sessions WHERE session_key = %s", username_exists( 'e2e-shopper' ) ) );` );
+
+				await page.goto( '/wp-login.php' );
+				await page.locator( '#user_login' ).fill( 'e2e-shopper' );
+				await page.locator( '#user_pass' ).fill( password );
+				await page.locator( '#wp-submit' ).click();
+				await page.goto( `/?add-to-cart=${ id }` );
+				expect( session() ).toContain( 'cart' );
+
+				await page.goto( '/' );
+				await open( page ).click();
+				await expect( ( await ask( page, `call search_products {"search":"Session Broom"} say [[product:${ id }]]` ) ).locator( '.counterhand-shop-helper__price' ) ).toContainText( '20' );
+
+				expect( session() ).toContain( 'cart' );
+			} );
+
+			test( 'another website, or none, is refused', async ( { page } ) => {
+				for ( const origin of [ 'https://evil.example', 'http://localhost:1', 'null' ] ) {
+					expect( ( await post( page, 'ask', { message: 'say Hello' }, { Origin: origin } ) ).status(), origin ).toBe( 401 );
+					expect( ( await post( page, 'wrong', { conversation_id: '' }, { Origin: origin } ) ).status(), origin ).toBe( 401 );
+				}
+				expect( ( await page.request.post( '/wp-json/counterhand/v1/shop-helper/ask', { data: { message: 'say Hello' } } ) ).status() ).toBe( 401 );
+				expect( ( await post( page, 'preview', { message: 'say Hello' } ) ).status() ).toBe( 401 );
+			} );
+
+			test( 'a made-up address does not make a new visitor', async ( { page } ) => {
+				for ( const address of [ '198.51.100.1', '198.51.100.2' ] ) {
+					await post( page, 'ask', { message: 'say Hello' }, { 'X-Forwarded-For': address, 'CF-Connecting-IP': address } );
+				}
+
+				expect( evaluate( `global $wpdb; echo $wpdb->get_var( "SELECT COUNT( DISTINCT LEFT( bucket, 40 ) ) FROM {$wpdb->prefix}counterhand_shop_helper_spend WHERE bucket LIKE 'visitor:%'" );` ) ).toBe( '1' );
+			} );
+
+			test( 'an answer is called wrong once, and the owner sees which product it showed', async ( { page, browser } ) => {
+				const id = createProduct( { name: 'E2E Wrong Broom' } );
+				products.push( id );
+
+				await open( page ).click();
+				const answer = await ask( page, `call search_products {"search":"Wrong Broom"} say [[product:${ id }]]` );
+				const sent = page.waitForResponse( /shop-helper\/wrong/ );
+				await answer.getByRole( 'button', { name: 'This answer is wrong' } ).click();
+				const response = await sent;
+				expect( ( await response.json() ).counted ).toBe( true );
+				await expect( answer ).toContainText( 'Thank you.' );
+
+				const again = await post( page, 'wrong', { conversation_id: response.request().postDataJSON().conversation_id } );
+				expect( ( await again.json() ).counted ).toBe( false );
+
+				const admin = await browser.newContext( { storageState: adminStatePath } );
+				try {
+					const screen = await admin.newPage();
+					await screen.goto( SCREEN );
+					await expect( screen.locator( '#counterhand-shop-helper-wrong' ) ).toHaveText( 'E2E Wrong Broom: 1' );
+				} finally {
+					await admin.close();
+				}
+			} );
+
+			test( 'it fits a phone and stays away from the checkout', async ( { page } ) => {
+				await page.setViewportSize( { width: 390, height: 700 } );
+				await open( page ).click();
+				await ask( page, 'say Hello' );
+
+				const box = await page.getByRole( 'region', { name: 'AI shop helper' } ).boundingBox();
+				expect( box?.x ).toBeGreaterThanOrEqual( 0 );
+				expect( box?.y ).toBeGreaterThanOrEqual( 0 );
+				expect( ( box?.x ?? 0 ) + ( box?.width ?? 999 ) ).toBeLessThanOrEqual( 390 );
+
+				// An empty cart is sent back from the checkout.
+				const id = createProduct( { name: 'E2E Checkout Broom' } );
+				products.push( id );
+				await page.goto( `/?add-to-cart=${ id }` );
+				await page.goto( evaluate( `echo wc_get_checkout_url();` ) );
+				await expect( page ).toHaveURL( /checkout/ );
+				await expect( page.locator( '#counterhand-shop-helper-widget' ) ).toHaveCount( 0 );
+			} );
+		} );
 	} );
 
 	test.describe( 'for a shop manager', () => {

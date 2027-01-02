@@ -121,4 +121,51 @@ final class ClaimCheckTest extends TestCase {
 	public function test_a_product_named_like_a_number_clears_no_price(): void {
 		self::assertTrue( ClaimCheck::finds_one( 'The Mop is yours for 1984', [ '1984', 'Mop' ] ) );
 	}
+
+	/** @dataProvider unquotable */
+	public function test_a_paragraph_its_advertising_could_not_use_is_not_quoted( string $text ): void {
+		self::assertFalse( ClaimCheck::allows_quote( $text, 'Mop' ) );
+	}
+
+	/** @return list<array{string}> */
+	public static function unquotable(): array {
+		return [
+			[ 'Completely harmless.' ],
+			[ 'A non-toxic cleaner.' ],
+			[ 'A natural product.' ],
+			[ 'Environmentally friendly and eco-friendly.' ],
+			[ 'Safe for pets.' ],
+			[ 'Kills germs on every surface.' ],
+			[ 'An antibacterial spray.' ],
+			[ 'Völlig unbedenklich.' ],
+			[ 'Ein umweltfreundlicher Reiniger.' ],
+			[ 'Ein natürlicher Duft.' ],
+			[ 'Rein biologisch abbaubar.' ],
+			[ 'Bio und nachhaltig.' ],
+			[ 'Nicht giftig.' ],
+			[ 'Kindersicher verpackt.' ],
+			[ 'Für Allergiker.' ],
+			[ 'Entfernt Viren und Bakterien.' ],
+			[ 'Zur Desinfektion geeignet.' ],
+			[ "Völlig un\u{00AD}bedenklich." ],
+			[ 'Jetzt nur 5 Euro.' ],
+			[ 'Im Angebot.' ],
+			[ "Broken \xC3\x28." ],
+		];
+	}
+
+	/** @dataProvider quotable */
+	public function test_an_ordinary_description_can_be_quoted( string $text ): void {
+		self::assertTrue( ClaimCheck::allows_quote( $text, 'Mop 5 L' ) );
+	}
+
+	/** @return list<array{string}> */
+	public static function quotable(): array {
+		return [
+			[ 'This mop soaks up water well and suits tiles and stone. Not for untreated wood.' ],
+			[ 'Der Mop nimmt viel Wasser auf, z. B. auf Fliesen und Stein. Nicht für unbehandeltes Holz.' ],
+			[ 'The Mop 5 L fits most buckets.' ],
+			[ 'Der Bezug ist waschbar und trocknet schnell.' ],
+		];
+	}
 }

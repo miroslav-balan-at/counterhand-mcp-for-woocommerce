@@ -4,7 +4,9 @@ The two most recent releases are also in `readme.txt`; everything older lives he
 
 ## Unreleased
 
-* Added: Shop helper, a screen where you can try an AI that answers shoppers' questions about products, shipping and shop rules. It is not on the storefront yet, and no shopper can reach it. The AI only points at a product or a paragraph; prices, stock and shop rules are filled in by the store. It has four read-only tools, and none for orders, customers or changes. You set how many messages and tokens it may use in a day.
+* Added: Shop helper, an AI that finds products, shipping and shop rules for your shoppers. It is off until an administrator opens it, and you can try it in wp-admin first. The AI only picks what to show: its own words are never shown, and prices, stock, shop rules and quotes come from your store. It has four read-only tools, and none for orders, customers or changes. You set how many messages and tokens it may use in a day.
+* Added: products in categories you mark as hazardous or as biocides carry the official safety sentence in the Shop helper and are never quoted. Without your hazard note they show only their name and a link.
+* Fixed: sites in Austrian, Swiss or formal German show the German texts instead of English.
 * Changed: with a Claude model, conversations now share the cached tools and instructions, so repeated questions cost less.
 
 ## 2.2.2

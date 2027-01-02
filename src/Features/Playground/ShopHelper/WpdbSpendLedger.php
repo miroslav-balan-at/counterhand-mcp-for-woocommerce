@@ -42,6 +42,17 @@ final readonly class WpdbSpendLedger implements SpendLedgerInterface {
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT used FROM {$table} WHERE bucket = %s", $bucket ) );
 	}
 
+	public function used_by_prefix( string $prefix ): array {
+		global $wpdb;
+
+		SpendSchema::maybe_upgrade();
+
+		$table = SpendSchema::table_name();
+		$rows  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT bucket, used FROM {$table} WHERE bucket LIKE %s", $wpdb->esc_like( $prefix ) . '%' ), ARRAY_A );
+
+		return array_map( 'intval', array_column( $rows, 'used', 'bucket' ) );
+	}
+
 	public function forget_expired( \DateTimeImmutable $now ): void {
 		global $wpdb;
 

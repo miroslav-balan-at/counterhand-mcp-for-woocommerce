@@ -32,14 +32,18 @@ use Counterhand\Features\Playground\PlaygroundFeature;
 use Counterhand\Features\Playground\SavedPrompts;
 use Counterhand\Features\Playground\ShopHelper\AnswerRenderer;
 use Counterhand\Features\Playground\ShopHelper\ConversationStore;
+use Counterhand\Features\Playground\ShopHelper\GoLiveChecklist;
 use Counterhand\Features\Playground\ShopHelper\Persistence\SpendSchema;
 use Counterhand\Features\Playground\ShopHelper\ShopHelper;
 use Counterhand\Features\Playground\ShopHelper\ShopHelperEndpoint;
 use Counterhand\Features\Playground\ShopHelper\ShopHelperFeature;
+use Counterhand\Features\Playground\ShopHelper\ShopHelperPanel;
 use Counterhand\Features\Playground\ShopHelper\ShopHelperSettings;
+use Counterhand\Features\Playground\ShopHelper\ShopHelperStorefront;
 use Counterhand\Features\Playground\ShopHelper\ShopperTools;
 use Counterhand\Features\Playground\ShopHelper\SpendGuard;
 use Counterhand\Features\Playground\ShopHelper\WpdbSpendLedger;
+use Counterhand\Features\Playground\ShopHelper\WrongAnswers;
 use Counterhand\Features\Playground\StoreMemory;
 use Counterhand\Features\Playbooks\PlaybookCatalog;
 use Counterhand\Features\Playground\Rewrites\Persistence\RewriteSchema;
@@ -248,21 +252,29 @@ final class Plugin {
 
 		// Its own registry and dispatcher: no tool an app or the chat reaches exists in them.
 		$shop_helper_settings = new ShopHelperSettings();
-		$spend_guard          = new SpendGuard( new WpdbSpendLedger(), $shop_helper_settings );
+		$spend_ledger         = new WpdbSpendLedger();
+		$spend_guard          = new SpendGuard( $spend_ledger, $shop_helper_settings );
+		$wrong_answers        = new WrongAnswers( $spend_ledger );
 		$shopper_service      = new ShopHelper(
-			new AgentLoop( new ToolDispatcher( ShopperTools::registry( $gateway ) ), $pending_store, ShopHelper::MAX_MODEL_CALLS, ShopHelper::MAX_LOOKUPS ),
+			new AgentLoop( new ToolDispatcher( ShopperTools::registry( $gateway ), logs_arguments: false ), $pending_store, ShopHelper::MAX_MODEL_CALLS, ShopHelper::MAX_LOOKUPS ),
 			$chat_settings,
 			$chat_providers,
 			$shop_helper_settings,
 			$spend_guard,
 			new ConversationStore(),
-			new AnswerRenderer( $shop_helper_settings )
+			new AnswerRenderer( $shop_helper_settings ),
+			$wrong_answers
 		);
+		$shop_helper_panel    = new ShopHelperPanel( $shop_helper_settings );
 		$shop_helper          = new ShopHelperFeature(
 			$shopper_service,
-			new ShopHelperEndpoint( $shopper_service ),
+			new ShopHelperEndpoint( $shopper_service, $shop_helper_settings ),
 			$shop_helper_settings,
 			$spend_guard,
+			$shop_helper_panel,
+			new ShopHelperStorefront( $shop_helper_settings, $shop_helper_panel ),
+			new GoLiveChecklist( $shopper_service, $shop_helper_settings ),
+			$wrong_answers,
 			ShopperTools::all( $gateway )
 		);
 

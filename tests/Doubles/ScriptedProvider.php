@@ -17,11 +17,15 @@ final class ScriptedProvider implements ProviderInterface {
 	/** @var list<list<array<string,mixed>>> The messages of every complete() call. */
 	public array $seen = [];
 
+	/** @var list<ProviderConfig> */
+	public array $configs = [];
+
 	/** @param list<ProviderTurn> $turns */
 	public function __construct( private array $turns ) {}
 
 	public function complete( array $messages, array $tools, ProviderConfig $config ): ProviderTurn {
-		$this->seen[] = $messages;
+		$this->seen[]    = $messages;
+		$this->configs[] = $config;
 
 		return array_shift( $this->turns ) ?? new ProviderTurn( 'Nothing left to say.', [], false );
 	}

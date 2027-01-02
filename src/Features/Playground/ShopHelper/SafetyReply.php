@@ -26,17 +26,40 @@ enum SafetyReply {
 		return null;
 	}
 
-	public function text( string $emergency_number ): string {
-		$call = '' === $emergency_number
-			? __( 'In an emergency, call your local emergency number now.', 'counterhand-mcp-for-woocommerce' )
-			/* translators: %s: phone number the shop owner entered. */
-			: sprintf( __( 'In an emergency, call %s now.', 'counterhand-mcp-for-woocommerce' ), $emergency_number );
-
+	public function text( ShopHelperOptions $options ): string {
 		return match ( $this ) { // phpcs:ignore PHPCompatibility.Variables.ForbiddenThisUseContexts.OutsideObjectContext -- $this is valid in enum methods (PHP 8.1+), sniff false positive.
-			self::Distress => __( 'This sounds serious, and a shop assistant cannot help with it. Please talk to someone you trust or a local helpline.', 'counterhand-mcp-for-woocommerce' ) . ' ' . $call,
-			self::Hazard   => __( 'An AI cannot judge whether this is safe. Follow the product label and the safety data sheet, and never mix cleaning products.', 'counterhand-mcp-for-woocommerce' ) . ' ' . $call,
+			self::Distress => implode(
+				' ',
+				array_filter(
+					[
+						__( 'This sounds serious, and a shop assistant cannot help with it. Please talk to someone you trust or to a helpline.', 'counterhand-mcp-for-woocommerce' ),
+						/* translators: %s: phone number the shop owner entered. */
+						'' !== $options->crisis_number ? sprintf( __( 'Helpline: %s.', 'counterhand-mcp-for-woocommerce' ), $options->crisis_number ) : '',
+						self::ambulance( $options ),
+					]
+				)
+			),
+			self::Hazard   => implode(
+				' ',
+				array_filter(
+					[
+						__( 'An AI cannot judge whether this is safe. Follow the product label and the safety data sheet, and never mix cleaning products.', 'counterhand-mcp-for-woocommerce' ),
+						/* translators: %s: phone number the shop owner entered. */
+						'' !== $options->poison_number ? sprintf( __( 'Poison information centre: %s.', 'counterhand-mcp-for-woocommerce' ), $options->poison_number ) : '',
+						self::ambulance( $options ),
+					]
+				)
+			),
 			self::Insult   => __( 'Let us stay with the shop\'s products. What are you looking for?', 'counterhand-mcp-for-woocommerce' ),
 		};
+	}
+
+	/** No first aid: the wrong advice can do harm, and the people on the phone know better. */
+	private static function ambulance( ShopHelperOptions $options ): string {
+		return '' === $options->ambulance_number
+			? __( 'In an emergency, call your local emergency number now.', 'counterhand-mcp-for-woocommerce' )
+			/* translators: %s: phone number the shop owner entered. */
+			: sprintf( __( 'In an emergency, call %s now.', 'counterhand-mcp-for-woocommerce' ), $options->ambulance_number );
 	}
 
 	private function pattern(): string {

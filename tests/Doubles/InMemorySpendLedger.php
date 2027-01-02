@@ -32,5 +32,9 @@ final class InMemorySpendLedger implements SpendLedgerInterface {
 		return $this->used[ $bucket ] ?? 0;
 	}
 
+	public function used_by_prefix( string $prefix ): array {
+		return array_filter( $this->used, static fn ( string $bucket ): bool => str_starts_with( $bucket, $prefix ), ARRAY_FILTER_USE_KEY );
+	}
+
 	public function forget_expired( \DateTimeImmutable $now ): void {}
 }

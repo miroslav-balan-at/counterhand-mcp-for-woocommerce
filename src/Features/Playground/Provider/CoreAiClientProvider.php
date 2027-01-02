@@ -8,6 +8,7 @@ use Counterhand\Shared\Exception\ToolCallException;
 use WordPress\AiClient\Messages\DTO\Message;
 use WordPress\AiClient\Messages\DTO\MessagePart;
 use WordPress\AiClient\Messages\Enums\MessageRoleEnum;
+use WordPress\AiClient\Providers\Http\DTO\RequestOptions;
 use WordPress\AiClient\Results\DTO\GenerativeAiResult;
 use WordPress\AiClient\Tools\DTO\FunctionDeclaration;
 use WordPress\AiClient\Tools\DTO\FunctionResponse;
@@ -206,7 +207,8 @@ final readonly class CoreAiClientProvider implements ProviderInterface {
 			raw: $this->replayable( $message )->toArray(),
 			usage: new TokenUsage(
 				input: $usage->getPromptTokens(),
-				output: $usage->getCompletionTokens(),
+				// Some providers bill reasoning that only their total counts.
+				output: max( $usage->getCompletionTokens(), $usage->getTotalTokens() - $usage->getPromptTokens() ),
 			),
 		);
 	}
@@ -302,6 +304,10 @@ final readonly class CoreAiClientProvider implements ProviderInterface {
 
 		if ( '' !== $config->model ) {
 			$builder = $builder->using_model_preference( $config->model );
+		}
+
+		if ( null !== $config->timeout && class_exists( RequestOptions::class ) ) {
+			$builder = $builder->using_request_options( RequestOptions::fromArray( [ RequestOptions::KEY_TIMEOUT => $config->timeout ] ) );
 		}
 
 		return $builder->using_max_tokens( $config->max_tokens );

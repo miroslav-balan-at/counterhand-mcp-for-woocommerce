@@ -59,7 +59,7 @@ enum AdminScreen: string {
 			self::Overview => __( 'What is set up, and what AI did today.', 'counterhand-mcp-for-woocommerce' ),
 			self::Chat     => __( 'Ask your store in plain words. Changes wait for you.', 'counterhand-mcp-for-woocommerce' ),
 			self::Rewrites => __( 'New product texts from the AI model, approved one by one.', 'counterhand-mcp-for-woocommerce' ),
-			self::ShopHelper => __( 'An AI that answers shoppers from your public pages. Not on your shop yet: try it here first.', 'counterhand-mcp-for-woocommerce' ),
+			self::ShopHelper => __( 'An AI that finds products and shop rules for your shoppers. Try it here before they see it.', 'counterhand-mcp-for-woocommerce' ),
 			self::Connect  => __( 'Use Claude, ChatGPT or Cursor with your store.', 'counterhand-mcp-for-woocommerce' ),
 			self::Access   => __( 'What AI may read and change in this store.', 'counterhand-mcp-for-woocommerce' ),
 			self::Activity => __( 'Every call apps and the chat made, newest first.', 'counterhand-mcp-for-woocommerce' ),

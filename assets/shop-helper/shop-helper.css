@@ -29,11 +29,6 @@
 	padding: var(--counterhand-gap);
 }
 
-.counterhand-shop-helper__log[aria-busy="true"]::after {
-	content: "…";
-	color: var(--counterhand-text-muted);
-}
-
 .counterhand-shop-helper__message {
 	overflow-wrap: anywhere;
 }
@@ -91,7 +86,12 @@
 	color: var(--counterhand-text-muted);
 }
 
+.counterhand-shop-helper__note {
+	margin: 0;
+}
+
 .counterhand-shop-helper__caution {
+	margin: 0;
 	padding: var(--counterhand-gap-small);
 	border-radius: var(--counterhand-radius);
 	background: var(--counterhand-warning-surface);
@@ -120,4 +120,146 @@
 .counterhand-shop-helper .counterhand-field > .description {
 	display: block;
 	max-width: min(100%, var(--counterhand-prose));
+}
+
+.counterhand-shop-helper__steps {
+	display: grid;
+	gap: var(--counterhand-gap-small);
+	margin: 0 0 var(--counterhand-gap);
+}
+
+.counterhand-shop-helper__steps li {
+	margin: 0;
+}
+
+.counterhand-shop-helper__choices {
+	display: grid;
+	gap: 0.25rem;
+	max-height: 14rem;
+	overflow-y: auto;
+	margin-block: 0.25rem;
+}
+
+.counterhand-shop-helper__wrong {
+	justify-self: start;
+	padding: 0.25rem 0;
+	border: 0;
+	background: none;
+	color: var(--counterhand-text-muted);
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+/* On the storefront, among a theme's own rules. Sizes are in rem, so a shopper's larger text stays larger. */
+.counterhand-shop-helper-widget {
+	position: fixed;
+	z-index: 99990;
+	inset-inline-end: var(--counterhand-gap);
+	inset-block-end: var(--counterhand-gap);
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: var(--counterhand-gap-small);
+	max-width: calc(100vw - 2 * var(--counterhand-gap));
+	color: var(--counterhand-text);
+	font-size: 1rem;
+	line-height: 1.5;
+}
+
+.counterhand-shop-helper-widget[hidden],
+.counterhand-shop-helper-widget [hidden] {
+	display: none;
+}
+
+.counterhand-shop-helper-widget__window {
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: min(26rem, 100%);
+	max-height: calc(100vh - 7rem);
+	max-height: calc(100dvh - 7rem);
+	overflow: auto;
+	border: 1px solid var(--counterhand-border-field);
+	border-radius: var(--counterhand-radius-card);
+	background: var(--counterhand-surface);
+	box-shadow: var(--counterhand-shadow-card);
+}
+
+.counterhand-shop-helper-widget__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: var(--counterhand-gap-small) var(--counterhand-gap);
+}
+
+.counterhand-shop-helper-widget .counterhand-shop-helper-widget__title {
+	margin: 0;
+	color: inherit;
+	font-size: 1.125rem;
+	line-height: 1.5;
+}
+
+/* Only the conversation scrolls, so the notice and Close stay in sight. */
+.counterhand-shop-helper-widget .counterhand-shop-helper__panel {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-height: 0;
+	border-width: 1px 0 0;
+	border-radius: 0;
+}
+
+.counterhand-shop-helper-widget .counterhand-shop-helper__label {
+	padding-block: var(--counterhand-gap-small);
+	font-size: 0.875rem;
+}
+
+.counterhand-shop-helper-widget a,
+.counterhand-shop-helper-widget .counterhand-shop-helper__link {
+	color: var(--counterhand-accent-hover);
+	text-decoration: underline;
+}
+
+.counterhand-shop-helper-widget .counterhand-shop-helper__log {
+	flex: 1 1 auto;
+	min-height: 8rem;
+	max-height: none;
+}
+
+.counterhand-shop-helper-widget textarea {
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0.25rem 0 var(--counterhand-gap-small);
+	padding: var(--counterhand-gap-small);
+	border: 1px solid var(--counterhand-border-field);
+	border-radius: var(--counterhand-radius);
+	background: var(--counterhand-surface);
+	color: inherit;
+	font: inherit;
+}
+
+.counterhand-shop-helper-widget .button,
+.counterhand-shop-helper-widget__open,
+.counterhand-shop-helper-widget__close {
+	min-height: 2.75rem;
+	padding: var(--counterhand-gap-small) var(--counterhand-gap);
+	border: 1px solid var(--counterhand-accent-hover);
+	border-radius: var(--counterhand-radius);
+	background: var(--counterhand-accent-hover);
+	color: var(--counterhand-surface);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.counterhand-shop-helper-widget__close {
+	border-color: var(--counterhand-border-field);
+	background: var(--counterhand-surface);
+	color: var(--counterhand-text);
+}
+
+.counterhand-shop-helper-widget :focus-visible {
+	outline: 2px solid var(--counterhand-accent-active);
+	outline-offset: 2px;
 }

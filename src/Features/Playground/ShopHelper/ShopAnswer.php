@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 final readonly class ShopAnswer {
 
 	/**
-	 * @param list<ProductFact>   $products
+	 * @param list<ProductCard>   $products
 	 * @param list<PolicyPassage> $passages
 	 * @param list<ShippingFact>  $shipping
 	 */
@@ -20,19 +20,33 @@ final readonly class ShopAnswer {
 		public array $products = [],
 		public array $passages = [],
 		public array $shipping = [],
-		public string $caution = '',
 		public string $conversation_id = '',
-		/** Whether the model's own words were replaced because they held a claim. */
-		public bool $was_replaced = false,
 	) {}
 
 	public function in_conversation( string $id ): self {
-		return new self( $this->kind, $this->text, $this->products, $this->passages, $this->shipping, $this->caution, $id, $this->was_replaced );
+		return new self( $this->kind, $this->text, $this->products, $this->passages, $this->shipping, $id );
 	}
 
 	/** What the model is reminded of next time, so "the second one" still means something. */
 	public function summary(): string {
-		return trim( $this->text . ' ' . implode( ', ', array_map( static fn ( ProductFact $product ): string => $product->name . ' (id ' . $product->id . ')', $this->products ) ) );
+		return trim( $this->text . ' ' . implode( ', ', array_map( static fn ( ProductCard $card ): string => $card->product->name . ' (id ' . $card->product->id . ')', $this->products ) ) );
+	}
+
+	/** @return list<string> What a shopper calls wrong, if they do. */
+	public function shown(): array {
+		if ( [] === $this->products && [] === $this->passages && [] === $this->shipping ) {
+			return [ 'nothing' ];
+		}
+
+		return array_values(
+			array_unique(
+				[
+					...array_map( static fn ( ProductCard $card ): string => 'product:' . $card->product->id, $this->products ),
+					...array_map( static fn ( PolicyPassage $passage ): string => 'policy:' . strtok( $passage->key, '-' ), $this->passages ),
+					...( [] !== $this->shipping ? [ 'shipping' ] : [] ),
+				]
+			)
+		);
 	}
 
 	/** @return array<string, mixed> */
@@ -40,22 +54,11 @@ final readonly class ShopAnswer {
 		return [
 			'kind'            => $this->kind->value,
 			'text'            => $this->text,
-			'products'        => array_map(
-				static fn ( ProductFact $product ): array => [
-					'name'     => $product->name,
-					'link'     => $product->link,
-					'image'    => $product->image,
-					'price'    => $product->price,
-					'stock'    => $product->stock,
-					'in_stock' => $product->in_stock,
-				],
-				$this->products
-			),
+			'products'        => array_map( static fn ( ProductCard $card ): array => $card->to_array(), $this->products ),
 			'passages'        => array_map( static fn ( PolicyPassage $passage ): array => $passage->to_array(), $this->passages ),
 			'shipping'        => array_map( static fn ( ShippingFact $option ): array => $option->to_array(), $this->shipping ),
-			'caution'         => $this->caution,
 			'conversation_id' => $this->conversation_id,
-			'was_replaced'    => $this->was_replaced,
+			'can_be_wrong'    => AnswerKind::Answered === $this->kind,
 		];
 	}
 }

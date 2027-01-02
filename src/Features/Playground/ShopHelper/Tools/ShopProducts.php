@@ -108,6 +108,48 @@ final readonly class ShopProducts {
 		return trim( html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 	}
 
+	/**
+	 * What can be quoted alone without saying the opposite: a list keeps the line that leads
+	 * into it, a paragraph keeps its heading ("No returns for") and its line breaks.
+	 *
+	 * @return list<string>
+	 */
+	public static function paragraphs( string $html ): array {
+		// Two control characters stand for a heading and a line break, which the tags' removal would lose.
+		$marked = (string) preg_replace(
+			[ '/\s+/u', '#<br\s*/?>#i', '#<h[1-6]\b[^>]*>#i', '#<(?:li|tr)\b[^>]*>#i', '#</t[dh]>\s*<t[dh]\b[^>]*>#i', '#</(?:p|li|h[1-6]|tr|blockquote|div)>#i' ],
+			[ ' ', "\x03", "\n\x02", "\n• ", ' | ', "\n" ],
+			$html
+		);
+
+		$paragraphs = [];
+		$heading    = '';
+
+		foreach ( array_map( 'trim', explode( "\n", self::plain( $marked ) ) ) as $line ) {
+			$line = trim( (string) preg_replace( '/\s*\x03\s*/', "\n", $line ) );
+
+			if ( '' === trim( $line, "• \x02" ) ) {
+				continue;
+			}
+
+			if ( str_starts_with( $line, "\x02" ) ) {
+				$heading = trim( $line, "\x02 " ) . "\n";
+				continue;
+			}
+
+			$before = end( $paragraphs );
+
+			if ( false !== $before && ( str_starts_with( $line, '•' ) || str_ends_with( $before, ':' ) ) ) {
+				$paragraphs[] = array_pop( $paragraphs ) . "\n" . $line;
+				continue;
+			}
+
+			$paragraphs[] = $heading . $line;
+		}
+
+		return $paragraphs;
+	}
+
 	/** @param array<string, mixed> $product */
 	private static function is_open( array $product ): bool {
 		return [] !== $product && true !== ( $product['is_password_protected'] ?? false );

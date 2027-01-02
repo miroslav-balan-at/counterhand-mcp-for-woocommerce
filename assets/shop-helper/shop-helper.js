@@ -1,8 +1,7 @@
-/* Counterhand MCP — shop helper: plain-text answers and cards the store filled in. */
+/* Counterhand MCP — shop helper: fixed sentences and cards the store filled in. */
 ( function () {
 	'use strict';
 
-	var i18n = ( window.counterhandShopHelper && window.counterhandShopHelper.i18n ) || {};
 	var panel = document.getElementById( 'counterhand-shop-helper' );
 
 	if ( ! panel ) {
@@ -10,10 +9,12 @@
 	}
 
 	var settings = panel.dataset;
+	var words = JSON.parse( settings.words );
 	var log = panel.querySelector( '.counterhand-shop-helper__log' );
 	var form = panel.querySelector( '.counterhand-shop-helper__form' );
 	var input = form.querySelector( 'textarea' );
 	var send = form.querySelector( 'button' );
+	// Only here, never in the browser's storage: a reload starts a new conversation.
 	var conversationId = '';
 	var busy = false;
 
@@ -49,8 +50,19 @@
 		}
 
 		body.appendChild( link( product.link, product.name ) );
-		body.appendChild( el( 'span', 'counterhand-shop-helper__price', product.price ) );
-		body.appendChild( el( 'span', 'counterhand-shop-helper__stock', product.stock ) );
+		// The server leaves out what may not be shown.
+		[ [ 'price', product.price ], [ 'stock', product.stock ] ].forEach( function ( part ) {
+			if ( part[ 1 ] ) {
+				body.appendChild( el( 'span', 'counterhand-shop-helper__' + part[ 0 ], part[ 1 ] ) );
+			}
+		} );
+		if ( product.quote ) {
+			body.appendChild( el( 'span', 'counterhand-shop-helper__note', words.quoteFrom ) );
+			body.appendChild( el( 'q', 'counterhand-shop-helper__quote', product.quote ) );
+		}
+		if ( product.caution ) {
+			body.appendChild( el( 'p', 'counterhand-shop-helper__caution', product.caution ) );
+		}
 		card.appendChild( body );
 
 		return card;
@@ -67,11 +79,51 @@
 		var card = el( 'li', 'counterhand-shop-helper__card counterhand-shop-helper__card--text' );
 		card.appendChild( el( 'strong', '', option.method ) );
 		card.appendChild( el( 'span', '', option.region ) );
-		card.appendChild( el( 'span', 'counterhand-shop-helper__price', option.cost || i18n.costAtCheckout ) );
+		card.appendChild( el( 'span', 'counterhand-shop-helper__price', option.cost || words.costAtCheckout ) );
 		return card;
 	}
 
+	/* The server counts what it last showed, so only the newest answer can be called wrong. */
+	function wrongButton() {
+		var button = el( 'button', 'counterhand-shop-helper__wrong', words.wrong );
+		button.type = 'button';
+		button.addEventListener( 'click', function () {
+			var thanks = el( 'p', 'counterhand-shop-helper__note' );
+			thanks.tabIndex = -1;
+			thanks.textContent = words.waiting;
+			button.replaceWith( thanks );
+			thanks.focus();
+			post( settings.wrongUrl, { conversation_id: conversationId } )
+				.then( function ( result ) {
+					thanks.textContent = result.counted ? words.wrongSent : words.failed;
+				} )
+				.catch( function () {
+					thanks.textContent = words.failed;
+				} );
+		} );
+		return button;
+	}
+
+	function post( url, fields ) {
+		var headers = { 'Content-Type': 'application/json' };
+		if ( settings.nonce ) {
+			headers[ 'X-WP-Nonce' ] = settings.nonce;
+		}
+
+		return fetch( url, { method: 'POST', credentials: 'same-origin', headers: headers, body: JSON.stringify( fields ) } )
+			.then( function ( response ) {
+				if ( ! response.ok ) {
+					throw new Error( String( response.status ) );
+				}
+				return response.json();
+			} );
+	}
+
 	function addAnswer( answer ) {
+		log.querySelectorAll( '.counterhand-shop-helper__wrong' ).forEach( function ( button ) {
+			button.remove();
+		} );
+
 		var row = el( 'div', 'counterhand-shop-helper__message counterhand-shop-helper__message--helper' );
 		var cards = el( 'ul', 'counterhand-shop-helper__cards' );
 
@@ -89,17 +141,13 @@
 		if ( cards.children.length ) {
 			row.appendChild( cards );
 		}
-		if ( answer.products.length ) {
-			row.appendChild( el( 'p', 'counterhand-shop-helper__note', i18n.priceNote ) );
+		if ( answer.products.some( function ( product ) {
+			return product.price;
+		} ) ) {
+			row.appendChild( el( 'p', 'counterhand-shop-helper__note', words.priceNote ) );
 		}
-		if ( answer.caution ) {
-			row.appendChild( el( 'p', 'counterhand-shop-helper__caution', answer.caution ) );
-		}
-		if ( settings.contactUrl ) {
-			row.appendChild( link( settings.contactUrl, i18n.contact ) );
-		}
-		if ( settings.preview && answer.was_replaced ) {
-			row.appendChild( el( 'p', 'counterhand-shop-helper__note', i18n.wasReplaced ) );
+		if ( settings.wrongUrl && answer.can_be_wrong ) {
+			row.appendChild( wrongButton() );
 		}
 
 		log.appendChild( row );
@@ -107,7 +155,7 @@
 	}
 
 	function failed() {
-		addAnswer( { text: i18n.failed, products: [], passages: [], shipping: [] } );
+		addAnswer( { text: words.failed, products: [], passages: [], shipping: [] } );
 	}
 
 	function ask( question ) {
@@ -115,39 +163,29 @@
 			return;
 		}
 
+		var wasOnButton = document.activeElement === send;
 		busy = true;
 		send.disabled = true;
 		log.appendChild( el( 'div', 'counterhand-shop-helper__message counterhand-shop-helper__message--shopper', question ) );
 		log.scrollTop = log.scrollHeight;
-		log.setAttribute( 'aria-busy', 'true' );
+		var waiting = el( 'p', 'counterhand-shop-helper__note', words.waiting );
+		log.appendChild( waiting );
+		log.scrollTop = log.scrollHeight;
 
-		var headers = { 'Content-Type': 'application/json' };
-		if ( settings.nonce ) {
-			headers[ 'X-WP-Nonce' ] = settings.nonce;
-		}
-
-		fetch( settings.url, {
-			method: 'POST',
-			credentials: 'same-origin',
-			headers: headers,
-			body: JSON.stringify( { message: question, conversation_id: conversationId } )
-		} )
-			.then( function ( response ) {
-				if ( ! response.ok ) {
-					throw new Error( String( response.status ) );
-				}
-				return response.json();
-			} )
+		post( settings.url, { message: question, conversation_id: conversationId, locale: settings.locale } )
 			.then( function ( answer ) {
 				conversationId = answer.conversation_id;
 				addAnswer( answer );
 			} )
 			.catch( failed )
 			.then( function () {
+				waiting.remove();
 				busy = false;
 				send.disabled = false;
-				log.removeAttribute( 'aria-busy' );
-				input.focus();
+				// The button lost focus when it was disabled. Someone reading elsewhere keeps their place.
+				if ( form.contains( document.activeElement ) || ( wasOnButton && document.activeElement === document.body ) ) {
+					input.focus();
+				}
 			} );
 	}
 
@@ -165,5 +203,33 @@
 		button.addEventListener( 'click', function () {
 			ask( button.getAttribute( 'data-counterhand-question' ) );
 		} );
+	} );
+
+	var widget = document.getElementById( 'counterhand-shop-helper-widget' );
+
+	if ( ! widget ) {
+		return;
+	}
+
+	var shopWindow = document.getElementById( 'counterhand-shop-helper-window' );
+	var open = document.getElementById( 'counterhand-shop-helper-open' );
+
+	function show( isOpen ) {
+		shopWindow.hidden = ! isOpen;
+		open.setAttribute( 'aria-expanded', String( isOpen ) );
+		( isOpen ? input : open ).focus();
+	}
+
+	widget.hidden = false;
+	open.addEventListener( 'click', function () {
+		show( shopWindow.hidden );
+	} );
+	document.getElementById( 'counterhand-shop-helper-close' ).addEventListener( 'click', function () {
+		show( false );
+	} );
+	shopWindow.addEventListener( 'keydown', function ( event ) {
+		if ( 'Escape' === event.key ) {
+			show( false );
+		}
 	} );
 }() );

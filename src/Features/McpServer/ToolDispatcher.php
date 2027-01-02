@@ -35,6 +35,8 @@ final readonly class ToolDispatcher implements ToolDispatcherInterface {
 	public function __construct(
 		private ToolRegistry $registry,
 		private ?ChangeJournalInterface $journal = null,
+		/** Off where a stranger's own words can end up in an argument: the log then holds the call alone. */
+		private bool $logs_arguments = true,
 	) {}
 
 	/** @return list<ToolInterface> */
@@ -192,7 +194,7 @@ final readonly class ToolDispatcher implements ToolDispatcherInterface {
 			 * @param string $group       Slug of the tool's group, so a listener can
 			 *                            decide by area without resolving the tool.
 			 */
-			do_action( 'counterhand_tool_called', $tool->name(), $agent->token->label, false, $validated, $tool->group()->key() );
+			do_action( 'counterhand_tool_called', $tool->name(), $agent->token->label, false, $this->logs_arguments ? $validated : [], $tool->group()->key() );
 
 			return DispatchOutcome::succeeded( $data );
 		} catch ( ScopeDeniedException | ToolCallException $exception ) {
@@ -625,7 +627,7 @@ final readonly class ToolDispatcher implements ToolDispatcherInterface {
 	 */
 	private function failure( ToolInterface $tool, AuthenticatedAgent $agent, array $arguments, string $message ): DispatchOutcome {
 		/** This hook is documented above. */
-		do_action( 'counterhand_tool_called', $tool->name(), $agent->token->label, true, $arguments, $tool->group()->key() );
+		do_action( 'counterhand_tool_called', $tool->name(), $agent->token->label, true, $this->logs_arguments ? $arguments : [], $tool->group()->key() );
 
 		return DispatchOutcome::failed( $message );
 	}

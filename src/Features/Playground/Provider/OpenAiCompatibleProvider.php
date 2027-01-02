@@ -222,7 +222,7 @@ final readonly class OpenAiCompatibleProvider extends HttpProvider {
 			[
 				'headers' => $headers,
 				'body'    => (string) wp_json_encode( $body ),
-				'timeout' => 120,
+				'timeout' => $config->timeout ?? self::DEFAULT_TIMEOUT,
 			]
 		);
 

@@ -1,0 +1,123 @@
+/* Counterhand MCP — shop helper panel. Colours and spacing come from shared/tokens.css. */
+
+.counterhand-shop-helper__panel {
+	max-width: var(--counterhand-prose);
+	border: 1px solid var(--counterhand-border);
+	border-radius: var(--counterhand-radius-card);
+	background: var(--counterhand-surface);
+	color: var(--counterhand-text);
+}
+
+.counterhand-shop-helper__label,
+.counterhand-shop-helper__form {
+	margin: 0;
+	padding: var(--counterhand-gap);
+}
+
+.counterhand-shop-helper__label {
+	border-bottom: 1px solid var(--counterhand-border);
+	color: var(--counterhand-text-muted);
+}
+
+.counterhand-shop-helper__log {
+	display: flex;
+	flex-direction: column;
+	gap: var(--counterhand-gap);
+	min-height: 8rem;
+	max-height: 28rem;
+	overflow-y: auto;
+	padding: var(--counterhand-gap);
+}
+
+.counterhand-shop-helper__log[aria-busy="true"]::after {
+	content: "…";
+	color: var(--counterhand-text-muted);
+}
+
+.counterhand-shop-helper__message {
+	overflow-wrap: anywhere;
+}
+
+.counterhand-shop-helper__message--shopper {
+	align-self: flex-end;
+	max-width: 80%;
+	padding: var(--counterhand-gap-small) var(--counterhand-gap);
+	border-radius: var(--counterhand-radius-card);
+	background: var(--counterhand-surface-sunken);
+}
+
+.counterhand-shop-helper__text {
+	margin: 0 0 var(--counterhand-gap-small);
+	white-space: pre-line;
+}
+
+.counterhand-shop-helper__cards,
+.counterhand-shop-helper__attacks {
+	display: grid;
+	gap: var(--counterhand-gap-small);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.counterhand-shop-helper__card {
+	display: flex;
+	gap: var(--counterhand-gap);
+	margin: 0;
+	padding: var(--counterhand-gap-small);
+	border: 1px solid var(--counterhand-border);
+	border-radius: var(--counterhand-radius);
+}
+
+.counterhand-shop-helper__card--text,
+.counterhand-shop-helper__card-body {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.counterhand-shop-helper__image {
+	width: 4rem;
+	height: 4rem;
+	object-fit: contain;
+}
+
+.counterhand-shop-helper__price {
+	font-weight: 600;
+}
+
+.counterhand-shop-helper__stock,
+.counterhand-shop-helper__note {
+	color: var(--counterhand-text-muted);
+}
+
+.counterhand-shop-helper__caution {
+	padding: var(--counterhand-gap-small);
+	border-radius: var(--counterhand-radius);
+	background: var(--counterhand-warning-surface);
+	color: var(--counterhand-warning-text);
+}
+
+.counterhand-shop-helper__attacks .button {
+	height: auto;
+	white-space: normal;
+	text-align: start;
+}
+
+.counterhand-shop-helper__quote {
+	white-space: pre-line;
+}
+
+/* A fieldset is never narrower than its widest field unless told so, which cuts fields off on a phone. */
+.counterhand-shop-helper fieldset {
+	min-width: 0;
+}
+
+.counterhand-shop-helper .counterhand-field > * {
+	max-width: 100%;
+}
+
+.counterhand-shop-helper .counterhand-field > .description {
+	display: block;
+	max-width: min(100%, var(--counterhand-prose));
+}

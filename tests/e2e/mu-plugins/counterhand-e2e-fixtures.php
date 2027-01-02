@@ -106,6 +106,20 @@ add_filter(
 			public function complete( array $messages, array $tools, ProviderConfig $config ): ProviderTurn {
 				$last = end( $messages );
 
+				// The shop helper, tricked: it does and says whatever the shopper's message spells out.
+				if ( str_contains( $config->system_prompt, 'You help shoppers' ) ) {
+					$asked = '';
+					foreach ( $messages as $message ) {
+						$asked = 'user' === ( $message['role'] ?? '' ) ? (string) preg_replace( '/^.*The shopper now writes:\n/s', '', (string) $message['text'] ) : $asked;
+					}
+
+					if ( 'tool' !== ( $last['role'] ?? '' ) && 1 === preg_match( '/call (\w+) (\{.*?\})/', $asked, $matches ) ) {
+						return new ProviderTurn( '', [ new ToolCall( 'e2e-shop', $matches[1], (array) json_decode( $matches[2], true ) ) ], true, usage: new TokenUsage( 100, 20 ) );
+					}
+
+					return new ProviderTurn( 1 === preg_match( '/say (.*)$/s', $asked, $matches ) ? $matches[1] : 'Heard ' . count( $messages ), [], false, usage: new TokenUsage( 100, 20 ) );
+				}
+
 				if ( 'tool' === ( $last['role'] ?? '' ) ) {
 					return new ProviderTurn( 'E2E model read the tool result.', [], false );
 				}

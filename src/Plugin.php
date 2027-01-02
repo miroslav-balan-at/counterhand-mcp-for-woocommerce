@@ -30,6 +30,16 @@ use Counterhand\Features\Playground\ModelConnect;
 use Counterhand\Features\Playground\PendingConfirmationStore;
 use Counterhand\Features\Playground\PlaygroundFeature;
 use Counterhand\Features\Playground\SavedPrompts;
+use Counterhand\Features\Playground\ShopHelper\AnswerRenderer;
+use Counterhand\Features\Playground\ShopHelper\ConversationStore;
+use Counterhand\Features\Playground\ShopHelper\Persistence\SpendSchema;
+use Counterhand\Features\Playground\ShopHelper\ShopHelper;
+use Counterhand\Features\Playground\ShopHelper\ShopHelperEndpoint;
+use Counterhand\Features\Playground\ShopHelper\ShopHelperFeature;
+use Counterhand\Features\Playground\ShopHelper\ShopHelperSettings;
+use Counterhand\Features\Playground\ShopHelper\ShopperTools;
+use Counterhand\Features\Playground\ShopHelper\SpendGuard;
+use Counterhand\Features\Playground\ShopHelper\WpdbSpendLedger;
 use Counterhand\Features\Playground\StoreMemory;
 use Counterhand\Features\Playbooks\PlaybookCatalog;
 use Counterhand\Features\Playground\Rewrites\Persistence\RewriteSchema;
@@ -122,6 +132,7 @@ final class Plugin {
 		\Counterhand\Features\ActionLog\Persistence\LogSchema::install();
 		ChangeSchema::install();
 		RewriteSchema::install();
+		SpendSchema::install();
 		McpServerFeature::register_rewrite();
 		OAuthFeature::register_rewrites();
 		flush_rewrite_rules();
@@ -152,6 +163,7 @@ final class Plugin {
 		wp_clear_scheduled_hook( UndoFeature::PURGE_HOOK );
 		wp_clear_scheduled_hook( ConfirmationState::PURGE_HOOK );
 		wp_clear_scheduled_hook( RewriteJobs::PURGE_HOOK );
+		wp_clear_scheduled_hook( ShopHelperFeature::PURGE_HOOK );
 		wp_clear_scheduled_hook( WeeklyReport::HOOK );
 
 		// Left queued, each would fail later for want of its callback.
@@ -234,6 +246,26 @@ final class Plugin {
 		$rewrite_queue = new WpdbRewriteQueue();
 		$rewrites      = new RewritesFeature( new RewriteJobs( $tool_dispatcher, $rewrite_queue, $chat_settings, $chat_providers ), new RewritePrivacy( $rewrite_queue ) );
 
+		// Its own registry and dispatcher: no tool an app or the chat reaches exists in them.
+		$shop_helper_settings = new ShopHelperSettings();
+		$spend_guard          = new SpendGuard( new WpdbSpendLedger(), $shop_helper_settings );
+		$shopper_service      = new ShopHelper(
+			new AgentLoop( new ToolDispatcher( ShopperTools::registry( $gateway ) ), $pending_store, ShopHelper::MAX_MODEL_CALLS, ShopHelper::MAX_LOOKUPS ),
+			$chat_settings,
+			$chat_providers,
+			$shop_helper_settings,
+			$spend_guard,
+			new ConversationStore(),
+			new AnswerRenderer( $shop_helper_settings )
+		);
+		$shop_helper          = new ShopHelperFeature(
+			$shopper_service,
+			new ShopHelperEndpoint( $shopper_service ),
+			$shop_helper_settings,
+			$spend_guard,
+			ShopperTools::all( $gateway )
+		);
+
 		$descriptors        = new StaticDescriptorCatalog();
 		$connection_matcher = new ConnectionMatcher( $repository );
 		$review_invitation  = new ReviewInvitation( $connection_matcher, $text_model );
@@ -244,16 +276,18 @@ final class Plugin {
 			$playground,
 			new ChatNotesFeature( $store_memory, $saved_prompts ),
 			$rewrites,
+			$shop_helper,
 			$weekly_report,
 			$review_invitation,
 			new SettingsFeature(
 				[
-					AdminScreen::Overview->value => new OverviewScreen( $settings, $connection_matcher, new WpdbActivityReport(), $text_model, [ $weekly_report, $review_invitation ] ),
-					AdminScreen::Chat->value     => $playground,
-					AdminScreen::Rewrites->value => $rewrites,
-					AdminScreen::Connect->value  => new ConnectScreen( $tokens->admin(), $connection_matcher ),
-					AdminScreen::Access->value   => new AccessScreen( $settings ),
-					AdminScreen::Activity->value => $action_log,
+					AdminScreen::Overview->value   => new OverviewScreen( $settings, $connection_matcher, new WpdbActivityReport(), $text_model, [ $weekly_report, $review_invitation ] ),
+					AdminScreen::Chat->value       => $playground,
+					AdminScreen::Rewrites->value   => $rewrites,
+					AdminScreen::ShopHelper->value => $shop_helper,
+					AdminScreen::Connect->value    => new ConnectScreen( $tokens->admin(), $connection_matcher ),
+					AdminScreen::Access->value     => new AccessScreen( $settings ),
+					AdminScreen::Activity->value   => $action_log,
 				],
 				new ConnectReadiness(),
 				$connection_matcher,

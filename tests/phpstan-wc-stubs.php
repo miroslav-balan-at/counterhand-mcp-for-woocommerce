@@ -45,6 +45,14 @@ function wc_format_decimal( string $number ): string {
 }
 
 class WC_Product {
+	public function get_catalog_visibility(): string {
+		return '';
+	}
+
+	public function get_price_suffix(): string {
+		return '';
+	}
+
 	public function get_name(): string {
 		return '';
 	}
@@ -138,9 +146,60 @@ function wc_get_is_paid_statuses(): array {
 
 class WC_Shipping_Zones {
 	/** @return array<int, array<string, mixed>> */
-	public static function get_zones(): array {
+	public static function get_zones( string $context = 'admin' ): array {
 		return [];
 	}
+}
+
+class WC_Shipping_Zone {
+	public function __construct( int $zone_id ) {}
+
+	/** @return array<int, WC_Shipping_Method> */
+	public function get_shipping_methods( bool $enabled_only = false, string $context = 'admin' ): array {
+		return [];
+	}
+}
+
+class WC_Shipping_Method {
+	public string $id = '';
+
+	/** @var array<string, mixed> */
+	public array $instance_settings = [];
+
+	public function is_enabled(): bool {
+		return true;
+	}
+
+	public function is_taxable(): bool {
+		return true;
+	}
+
+	public function get_instance_id(): int {
+		return 0;
+	}
+
+	public function get_title(): string {
+		return '';
+	}
+
+	/** @return mixed */
+	public function get_option( string $key, mixed $empty_value = null ) {
+		return $empty_value;
+	}
+}
+
+function wc_price( float $price ): string {
+	return '';
+}
+
+function wc_load_cart(): void {}
+
+function wc_tax_enabled(): bool {
+	return false;
+}
+
+function wc_get_page_id( string $page ): int {
+	return 0;
 }
 
 /** @param array<mixed> $args */

@@ -62,6 +62,10 @@ final readonly class ScreenAssets {
 		if ( AdminScreen::Chat === $screen ) {
 			$this->enqueue_chat( $base_url, $base_path );
 		}
+
+		if ( AdminScreen::ShopHelper === $screen ) {
+			$this->enqueue_shop_helper( $base_url, $base_path );
+		}
 	}
 
 	/** Which of our screens is being rendered, or null when it is not ours. */
@@ -91,6 +95,37 @@ final readonly class ScreenAssets {
 					'checkFailed' => __( 'The check could not be run.', 'counterhand-mcp-for-woocommerce' ),
 					'waiting'     => __( 'Waiting for the app to connect…', 'counterhand-mcp-for-woocommerce' ),
 					'connected'   => __( 'Connected', 'counterhand-mcp-for-woocommerce' ),
+				],
+			]
+		);
+	}
+
+	private function enqueue_shop_helper( string $base_url, string $base_path ): void {
+		wp_enqueue_style(
+			'counterhand-shop-helper',
+			$base_url . '/assets/shop-helper/shop-helper.css',
+			[ 'counterhand-admin' ],
+			(string) filemtime( $base_path . '/assets/shop-helper/shop-helper.css' )
+		);
+
+		wp_enqueue_script(
+			'counterhand-shop-helper',
+			$base_url . '/assets/shop-helper/shop-helper.js',
+			[],
+			(string) filemtime( $base_path . '/assets/shop-helper/shop-helper.js' ),
+			true
+		);
+
+		wp_localize_script(
+			'counterhand-shop-helper',
+			'counterhandShopHelper',
+			[
+				'i18n' => [
+					'contact'        => __( 'Contact the shop', 'counterhand-mcp-for-woocommerce' ),
+					'costAtCheckout' => __( 'Cost shown at the checkout', 'counterhand-mcp-for-woocommerce' ),
+					'priceNote'      => __( 'Shipping may be added. The product page is what counts.', 'counterhand-mcp-for-woocommerce' ),
+					'wasReplaced'    => __( 'Only you see this: the AI wrote a price, number, stock statement or address, so its words were left out.', 'counterhand-mcp-for-woocommerce' ),
+					'failed'         => __( 'The request failed.', 'counterhand-mcp-for-woocommerce' ),
 				],
 			]
 		);

@@ -81,6 +81,24 @@ final readonly class ShopHelperOptions {
 		];
 	}
 
+	/** Marks by the original category's id, as the form names them: a shop's default language can change after they were set. */
+	public function with_original_marks(): self {
+		$notes = [];
+
+		foreach ( $this->hazard_notes as $id => $note ) {
+			$notes[ HazardLabel::original( $id ) ] ??= $note;
+		}
+
+		return self::from_array(
+			[
+				...$this->to_array(),
+				'hazardous_categories' => array_map( [ HazardLabel::class, 'original' ], $this->hazardous_categories ),
+				'biocide_categories'   => array_map( [ HazardLabel::class, 'original' ], $this->biocide_categories ),
+				'hazard_notes'         => $notes,
+			]
+		);
+	}
+
 	/**
 	 * Adds the marks for categories the form did not show, such as those of another
 	 * language, so saving never makes a product less hazardous unseen.

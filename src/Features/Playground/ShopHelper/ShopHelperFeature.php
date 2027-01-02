@@ -52,7 +52,7 @@ final readonly class ShopHelperFeature implements FeatureInterface, ScreenBodyIn
 	public function render_body(): void {
 		$is_ready       = $this->helper->is_ready();
 		$can_save       = SettingsAccess::can_save();
-		$options        = $this->settings->options();
+		$options        = $this->settings->options()->with_original_marks();
 		$messages_today = $this->guard->messages_today();
 		$tokens_today   = $this->guard->tokens_today();
 		$reads          = array_map( static fn ( ShopperTool $tool ): string => $tool->reads(), $this->tools );
@@ -81,7 +81,7 @@ final readonly class ShopHelperFeature implements FeatureInterface, ScreenBodyIn
 
 		$posted = (array) wp_unslash( $_POST[ ShopHelperSettings::OPTION ] ?? [] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput, WordPress.Security.NonceVerification -- ShopHelperOptions cleans every field; the nonce is checked above.
 
-		$stored  = $this->settings->options();
+		$stored  = $this->settings->options()->with_original_marks();
 		$offered = array_values( array_map( 'absint', (array) ( $posted['offered_categories'] ?? [] ) ) );
 
 		$this->settings->save( ShopHelperOptions::from_array( $posted )->with_marks_beyond( $offered, $stored )->made_public( $stored->is_public ) );

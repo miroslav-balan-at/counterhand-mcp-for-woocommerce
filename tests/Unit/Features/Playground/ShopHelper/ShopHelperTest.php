@@ -453,4 +453,14 @@ final class ShopHelperTest extends TestCase {
 
 		self::assertSame( [ [], [] ], $logged );
 	}
+
+	public function test_a_mark_set_on_a_translation_is_shown_as_the_originals(): void {
+		Functions\when( 'apply_filters' )->alias( static fn ( string $hook, mixed $value ): mixed => 'wpml_object_id' === $hook && 70 === $value ? 7 : $value );
+
+		$options = ShopHelperOptions::from_array( [ 'hazardous_categories' => [ 70, 7 ], 'biocide_categories' => [ 9 ], 'hazard_notes' => [ 70 => 'Burns.' ] ] )->with_original_marks();
+
+		self::assertSame( [ 7 ], $options->hazardous_categories );
+		self::assertSame( [ 9 ], $options->biocide_categories );
+		self::assertSame( [ 7 => 'Burns.' ], $options->hazard_notes );
+	}
 }
